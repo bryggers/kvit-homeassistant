@@ -1,0 +1,30 @@
+name: Kvit für Home Assistant prüfen
+on:
+  push:
+    branches: [main]
+    paths: ['kvit/**', 'tests/**', '.github/workflows/pruefen.yml']
+  pull_request:
+    paths: ['kvit/**', 'tests/**', '.github/workflows/pruefen.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: App mit dem veröffentlichten Kvit-Server bauen
+        run: docker build --build-arg BUILD_ARCH=amd64 -t kvit:probe kvit
+      - name: Einrichtung, Abgleich und Sicherung prüfen
+        run: |
+          docker run --rm --entrypoint node --user kvit -e APP_DIR=/app \
+            -v "$PWD:/probe:ro" -w /probe kvit:probe --test tests/*.mjs

@@ -27,4 +27,4 @@ COPY --from=upstream /app/src/lib/server/db/migrate.ts /app/src/lib/server/db/mi
 COPY --chown=kvit:kvit build/ /app/build/
 COPY --chown=kvit:kvit drizzle/ /app/drizzle/`));
 writeFileSync(dir + 'config.yaml', readFileSync(dir + 'config.yaml', 'utf8').replace(/^version: .*$/m, `version: "${version}"`));
-writeFileSync(dir + 'CHANGELOG.md', readFileSync(dir + 'CHANGELOG.md', 'utf8').replace('## Unveröffentlicht', '## Lokales Testpaket ' + version));
+writeFileSync(dir + 'CHANGELOG.md', readFileSync(dir + 'CHANGELOG.md', 'utf8').replace(/^## .+/, '## Lokales Testpaket ' + version));

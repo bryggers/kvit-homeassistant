@@ -1,9 +1,9 @@
-ARG APP_IMAGE=ghcr.io/bryggers/kvit:0.8.5
+ARG APP_IMAGE=ghcr.io/bryggers/kvit:0.8.6
 FROM ${APP_IMAGE} AS upstream
 FROM ghcr.io/home-assistant/base:3.24
 
 ARG BUILD_ARCH
-ARG BUILD_VERSION=0.8.5
+ARG BUILD_VERSION=0.8.6
 
 RUN apk add --no-cache icu-data-full nodejs-current postgresql18 postgresql18-client su-exec tzdata \
     && addgroup -S appdata && addgroup -g 1001 kvit && adduser -D -u 1001 -G kvit kvit

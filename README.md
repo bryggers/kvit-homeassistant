@@ -2,12 +2,14 @@
 
 [Kvit](https://github.com/bryggers/kvit) erinnert dich an offene Rechnungen und Fristen in Paperless-ngx. Du brauchst Home Assistant OS und Paperless-ngx ab 3.1. Du kannst [Paperless als Community-App auf demselben Gerät installieren](kvit/DOCS.md#paperless-auf-demselben-gerät).
 
-## Lokales Testpaket installieren
+## In Home Assistant installieren
 
-1. Öffne **Einstellungen › Apps › App installieren**. Installiere **Samba share**, falls die App fehlt. Lege unter **Konfiguration** ein eigenes Passwort fest. Für diesen Schritt genügt unter **Enabled Shares** die Freigabe `local_apps`. Speichere und tippe unter **Info** auf **Starten**.
-2. Öffne am Computer im Heimnetz die Freigabe. Unter Windows gib im Explorer `\\homeassistant.local\local_apps` ein. Auf dem Mac wähle im Finder **Gehe zu › Mit Server verbinden** und gib `smb://homeassistant.local/local_apps` ein. Falls der Name nicht funktioniert, ersetze `homeassistant.local` durch die IP-Adresse von Home Assistant. Melde dich mit den Zugangsdaten von Samba share an.
-3. Entpacke das Testpaket. Kopiere den Ordner `kvit` in die Freigabe. Die Datei `config.yaml` liegt direkt in diesem Ordner. Wenn du Samba share nur dafür brauchst, kannst du die App jetzt stoppen.
-4. Öffne wieder **Einstellungen › Apps › App installieren**. Wähle im Menü **Nach Updates suchen**. Tippe unter **Local apps** auf **Kvit**, dann auf **Installieren**. Home Assistant baut die App auf deinem Gerät. Das kann einige Minuten dauern.
+[![Kvit in Home Assistant öffnen](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=8a37b347_kvit&repository_url=https%3A%2F%2Fgithub.com%2Fbryggers%2Fkvit-homeassistant)
+
+1. Öffne den Link als Administrator von Home Assistant und bestätige die Adresse deines Geräts.
+2. Füge das Repository hinzu und tippe bei **Kvit** auf **Installieren**. Home Assistant baut die App auf deinem Gerät. Das kann einige Minuten dauern.
+
+Falls der Link nicht funktioniert, öffne **Einstellungen › Apps › App installieren**. Wähle im Menü **Repositorys › Hinzufügen** und trage `https://github.com/bryggers/kvit-homeassistant` ein. Suche anschließend nach **Kvit** und tippe auf **Installieren**.
 
 ## Paperless verbinden
 
@@ -27,7 +29,7 @@ Du kannst Kvit auch vor Paperless starten. Kvit zeigt den Installationslink und 
 
 Der App-Test braucht Node.js 26, PostgreSQL 18 mit Server und Kommandozeilenprogrammen im Suchpfad sowie den gebauten [Kvit-Server](https://github.com/bryggers/kvit) mit seinen Abhängigkeiten. Führe `node --test tests/*.mjs` als normaler Benutzer aus. Standardmäßig liegt der Server unter `../kvit/app`. Mit `APP_DIR` kannst du einen anderen absoluten Pfad angeben. Der Test legt eine eigene Datenbank im temporären Verzeichnis an. Paperless spielt ein lokaler Testserver.
 
-Das Dockerfile nutzt das veröffentlichte Kvit-Image. Für die Dokumentlinks und den Abgleich von Lesefreigaben brauchst du den aktuellen Kvit-Server. Mit `node werkzeuge/paket.mjs /tmp/kvit-local 0.8.6-dev.1` erstellst du nach dem Build ein Testpaket aus dem lokalen Server und den Migrationen. Der Zielordner muss neu sein. Kopiere daraus den Ordner `kvit` wie oben beschrieben.
+Das Dockerfile nutzt das veröffentlichte Kvit-Image. Für die Dokumentlinks und den Abgleich von Lesefreigaben brauchst du den aktuellen Kvit-Server. Mit `node werkzeuge/paket.mjs /tmp/kvit-local 0.8.6-dev.1` erstellst du nach dem Build ein Testpaket aus dem lokalen Server und den Migrationen. Der Zielordner muss neu sein. Kopiere den Ordner `kvit` aus dem Paket über „Samba share“ nach `local_apps` und wähle im App-Store „Nach Updates suchen“. Eine lokale Testinstallation hat eigene Daten und wird durch die Installation aus dem Repository nicht aktualisiert.
 
 ## Lizenz
 

@@ -27,7 +27,9 @@ Das Dienstkonto hat in Paperless nur Leserechte. Kvit ergänzt bei allen vorhand
 
 Bei der Freigabe setzt Paperless das Änderungsdatum jedes betroffenen Dokuments neu. Sind Workflows für Änderungen aktiv, fragt Kvit vorab nach. Prüfe unter **Workflows**, ob dadurch zum Beispiel E-Mails verschickt würden. Pausiere solche Workflows vor dem Verbinden und aktiviere sie erst wieder, wenn Paperless die Freigaben verarbeitet hat.
 
-**Wenn du schon ein Testpaket mit automatischem Vollzugriff nutzt**, öffne Kvit nach dem Update über Home Assistant. Melde dich einmal als Paperless-Administrator an und bestätige den Wechsel. Bis dahin behält das bisherige Konto seine Rechte in Paperless. Kvit wartet mit dem Abgleich. Nach der Zustimmung beschränkt es dasselbe Konto auf Leserechte. Manuell eingetragene Konten bleiben unverändert.
+**Bei einer lokalen Testinstallation** führt Home Assistant die App aus dem Repository als zweite Installation mit eigenen Daten. Sichere die lokale App und Paperless vor dem Wechsel. Starte beide Installationen nicht gleichzeitig. Ein Wechsel der Quelle überträgt weder die Haken noch den gespeicherten Token.
+
+**Wenn du ein lokales Testpaket mit automatischem Vollzugriff am selben Ort aktualisierst**, öffne Kvit nach dem Update über Home Assistant. Melde dich einmal als Paperless-Administrator an und bestätige den Wechsel. Bis dahin behält das bisherige Konto seine Rechte in Paperless. Kvit wartet mit dem Abgleich. Nach der Zustimmung beschränkt es dasselbe Konto auf Leserechte. Manuell eingetragene Konten bleiben unverändert.
 
 **Nur lesen** ist anfangs eingeschaltet. Was du abhakst, bleibt in Kvit. Soll Kvit Belege ändern, trage zuerst unter **Konfiguration** den Token eines eigenen Kontos mit den nötigen Schreibrechten ein. Schalte dann **Nur lesen** aus, speichere und starte Kvit neu. Das automatische Konto behält seine Leserechte. Frühere Änderungen trägt Kvit nicht nach.
 
