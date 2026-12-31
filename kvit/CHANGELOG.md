@@ -1,3 +1,10 @@
+## 0.8.8
+
+- Mit Styr liest Kvit Kassenbons aus dem Text von Paperless. Dafür brauchst du keinen KI-Schlüssel.
+- Bei neuen Installationen ist **Paperless** voreingestellt. Beim Update bleibt deine gespeicherte Auswahl erhalten, auch **Aus**. Du kannst sie unter **Konfiguration › Kassenbons automatisch erkennen** ändern.
+- Prüfe Mengen und Zuordnungen vor dem Einräumen. Styr merkt sich bestätigte Zuordnungen für denselben Laden und denselben Aufdruck.
+- Wählst du einen Bildanbieter, erhält er nur bei unklarem Text Bilder möglicher Kassenbons, ihre Titel und die Lebensmittelnamen aus Styr. Das gilt auch für persönliche Belege und die letzten sieben Tage.
+
 ## 0.8.7
 
 - Verbinde Kvit mit Styr und wähle in der App-Konfiguration unter **Kassenbons automatisch erkennen** deinen eigenen Server, Claude oder OpenAI. Nach dem Update bleibt die Erkennung aus, bis du einen Anbieter auswählst.

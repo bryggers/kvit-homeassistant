@@ -6,7 +6,7 @@ const root = resolve(import.meta.dirname, '..');
 const source = process.env.APP_DIR || resolve(root, '../kvit/app');
 const [, , target, version] = process.argv;
 if (!target || !/^\d+\.\d+\.\d+-dev\.[0-9.]+$/.test(version)) {
-    throw new Error('Zielordner und Testversion angeben, z. B. node werkzeuge/paket.mjs /tmp/kvit-local 0.8.7-dev.1');
+    throw new Error('Zielordner und Testversion angeben, z. B. node werkzeuge/paket.mjs /tmp/kvit-local 0.8.8-dev.1');
 }
 
 const dockerfile = readFileSync(root + '/kvit/Dockerfile', 'utf8');
