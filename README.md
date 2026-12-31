@@ -12,10 +12,10 @@
 ## Paperless verbinden
 
 1. Starte Kvit ohne Eingaben. Öffne in Home Assistant als Administrator **Apps › Kvit › Benutzeroberfläche öffnen**. Kvit erkennt die Paperless-App auf demselben Gerät.
-2. Melde dich dort einmal mit deinem Paperless-Administratorkonto an. Bestätige, dass Kvit ein eigenes Konto mit Zugriff auf alle Belege anlegen darf. Tippe auf **Paperless verbinden**. Falls du einen zweiten Faktor verwendest, gib den aktuellen Code ein.
+2. Melde dich dort einmal mit deinem Paperless-Administratorkonto an. Bestätige, dass Kvit ein Lesekonto anlegen und ihm vorhandene und neue Belege freigeben darf. Tippe auf **Paperless verbinden**. Falls du einen zweiten Faktor verwendest, gib den aktuellen Code ein.
 3. Tippe auf **Kvit öffnen** und melde dich mit deinem persönlichen Paperless-Konto an. Speichere die Adresse als Lesezeichen. „Nur lesen“ ist anfangs an.
 
-Kvit holt den API-Token selbst. Dein Adminpasswort speichert Kvit nicht. Das Konto **kvit-dienst** hat in Paperless volle Rechte, damit Kvit auch Dokumente mit Eigentümer findet. Der Lesemodus begrenzt, was Kvit selbst ändert.
+Kvit holt den API-Token selbst. Dein Adminpasswort speichert Kvit nicht. Das Konto **kvit-dienst** darf alle Belege lesen, auch persönliche. Es kann keine Belege ändern oder löschen und keine Benutzer verwalten. Kvit ergänzt die Freigaben einmalig. Für neue Dokumente richtet es in Paperless den Workflow **Kvit liest neue Dokumente** ein.
 
 Läuft Paperless separat oder hast du schon einen Token, nutze die [optionalen Einstellungen](kvit/DOCS.md#eigene-adresse-oder-vorhandener-token).
 
@@ -27,7 +27,7 @@ Du kannst Kvit auch vor Paperless starten. Kvit zeigt den Installationslink und 
 
 Der App-Test braucht Node.js 26, PostgreSQL 18 mit Server und Kommandozeilenprogrammen im Suchpfad sowie den gebauten [Kvit-Server](https://github.com/bryggers/kvit) mit seinen Abhängigkeiten. Führe `node --test tests/*.mjs` als normaler Benutzer aus. Standardmäßig liegt der Server unter `../kvit/app`. Mit `APP_DIR` kannst du einen anderen absoluten Pfad angeben. Der Test legt eine eigene Datenbank im temporären Verzeichnis an. Paperless spielt ein lokaler Testserver.
 
-Das Dockerfile nutzt das veröffentlichte Kvit-Image. Für die neuen Dokumentlinks brauchst du auch den aktuellen Kvit-Server. Mit `node werkzeuge/paket.mjs /tmp/kvit-local 0.8.6-dev.1` erstellst du nach dem Build ein Testpaket aus dem lokalen Server und den Migrationen. Der Zielordner muss neu sein. Kopiere daraus den Ordner `kvit` wie oben beschrieben.
+Das Dockerfile nutzt das veröffentlichte Kvit-Image. Für die Dokumentlinks und den Abgleich von Lesefreigaben brauchst du den aktuellen Kvit-Server. Mit `node werkzeuge/paket.mjs /tmp/kvit-local 0.8.6-dev.1` erstellst du nach dem Build ein Testpaket aus dem lokalen Server und den Migrationen. Der Zielordner muss neu sein. Kopiere daraus den Ordner `kvit` wie oben beschrieben.
 
 ## Lizenz
 

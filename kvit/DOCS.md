@@ -18,12 +18,18 @@ Lass den Netzwerkport von Paperless ausgeschaltet. Kvit erkennt die App auf dems
 
 1. Öffne in Home Assistant als Administrator **Einstellungen › Apps › Kvit › Info**. Lass **Beim Systemstart starten** an und tippe auf **Starten**. Die Paperless-App auf demselben Gerät erkennt Kvit von selbst.
 2. Tippe auf **Benutzeroberfläche öffnen**. Melde dich mit dem ersten Paperless-Konto oder einem anderen Konto mit **Superuser** an. Verwende dafür die Zugangsdaten von Paperless. Kvit speichert dein Adminpasswort nicht.
-3. Bestätige, dass Kvit ein eigenes Konto anlegen darf, und tippe auf **Paperless verbinden**. Falls du einen zweiten Faktor verwendest, gib den aktuellen Code aus der Authenticator-App ein und bestätige erneut.
+3. Bestätige, dass Kvit ein Lesekonto anlegen und ihm alle Belege freigeben darf. Tippe auf **Paperless verbinden**. Falls du einen zweiten Faktor verwendest, gib den aktuellen Code aus der Authenticator-App ein und bestätige erneut.
 4. Tippe auf **Kvit öffnen**. Melde dich mit deinem persönlichen Paperless-Konto an. Speichere diese Adresse als Lesezeichen. So öffnest du Kvit beim nächsten Mal direkt.
 
-Kvit legt einmalig **kvit-dienst** an und holt den API-Token dieses Kontos. Damit auch Belege mit Eigentümer ankommen, hat das Konto in Paperless **Superuser-Rechte**. Wer den Token besitzt, hat vollen Zugriff auf das Archiv. Kvit hält ihn in seinem privaten Datenordner. Die Verbindung bleibt beim Neustart erhalten.
+Kvit legt **kvit-dienst** an und holt den API-Token selbst. Nur für die Einrichtung braucht Kvit eine Anmeldung als Administrator. Den Token des Dienstkontos speichert Kvit im privaten App-Ordner. Schütze die Sicherungen. Mit diesem Token kann man auch persönliche Dokumente lesen.
 
-**Nur lesen** ist anfangs eingeschaltet. Kvit legt bei der Einrichtung das Konto an, lässt deine Belege aber unverändert. Auch das Abhaken bleibt in Kvit. Soll Kvit künftig Daten in Paperless ändern, schalte **Nur lesen** in Home Assistant aus, speichere und starte Kvit neu. Frühere Änderungen trägt Kvit nicht nach.
+Das Dienstkonto hat in Paperless nur Leserechte. Kvit ergänzt bei allen vorhandenen Dokumenten das Recht **Anzeigen** für dieses Konto. Eigentümer und bisherige Freigaben bleiben erhalten. Für neue Dokumente legt Kvit den Workflow **Kvit liest neue Dokumente** an. Das Konto darf weder Dokumente ändern oder löschen noch andere Benutzer verwalten.
+
+Bei der Freigabe setzt Paperless das Änderungsdatum jedes betroffenen Dokuments neu. Sind Workflows für Änderungen aktiv, fragt Kvit vorab nach. Prüfe unter **Workflows**, ob dadurch zum Beispiel E-Mails verschickt würden. Pausiere solche Workflows vor dem Verbinden und aktiviere sie erst wieder, wenn Paperless die Freigaben verarbeitet hat.
+
+**Wenn du schon ein Testpaket mit automatischem Vollzugriff nutzt**, öffne Kvit nach dem Update über Home Assistant. Melde dich einmal als Paperless-Administrator an und bestätige den Wechsel. Bis dahin behält das bisherige Konto seine Rechte in Paperless. Kvit wartet mit dem Abgleich. Nach der Zustimmung beschränkt es dasselbe Konto auf Leserechte. Manuell eingetragene Konten bleiben unverändert.
+
+**Nur lesen** ist anfangs eingeschaltet. Was du abhakst, bleibt in Kvit. Soll Kvit Belege ändern, trage zuerst unter **Konfiguration** den Token eines eigenen Kontos mit den nötigen Schreibrechten ein. Schalte dann **Nur lesen** aus, speichere und starte Kvit neu. Das automatische Konto behält seine Leserechte. Frühere Änderungen trägt Kvit nicht nach.
 
 Für den Alltag genügt ein persönliches Konto mit Leserechten. Prüfe in Paperless unter **Benutzer & Gruppen › Berechtigungen** die Spalte **Anzeigen** bei **Document** und **UISettings**. Die Rechte können auch aus einer Gruppe kommen. Unter **Ablage** findest du ältere Belege. Unter **Neu** erscheinen beim ersten Start nur Dokumente mit einem **Posteingangs-Tag** aus Paperless.
 
@@ -82,12 +88,19 @@ Wenn eine App nach der Wiederherstellung gestoppt ist, tippe unter **Info** auf 
 
 ## Wenn etwas nicht klappt
 
-- **„kvit-dienst“ gibt es schon.** Kvit verändert keine bestehenden Konten. Prüfe unter **Benutzer & Gruppen**, wem das Konto gehört. Gehört es zu deinem Archiv, kannst du den [vorhandenen Token eintragen](#eigene-adresse-oder-vorhandener-token).
-- **Die Verbindung wurde unterbrochen.** Öffne Kvit erneut über Home Assistant und melde dich zur Einrichtung noch einmal an. Hat Paperless das Konto schon bestätigt, setzt Kvit die Token-Ausgabe fort. Bis dahin liegt das zufällig erzeugte Dienstpasswort im privaten App-Ordner. Der Token ersetzt es nach der Prüfung.
+- **„kvit-dienst“ gibt es schon.** Kvit übernimmt kein fremdes Konto mit diesem Namen. Prüfe unter **Benutzer & Gruppen**, wem das Konto gehört. Gehört es zu deinem Archiv, kannst du den [vorhandenen Token eintragen](#eigene-adresse-oder-vorhandener-token).
+- **Die Verbindung wurde unterbrochen.** Öffne Kvit erneut über Home Assistant und melde dich zur Einrichtung noch einmal an. Hat Paperless das Konto schon bestätigt, setzt Kvit die Einrichtung fort. Bis zur Prüfung des Tokens liegt das zufällig erzeugte Dienstpasswort im privaten App-Ordner. Dann ersetzt der Token das Passwort.
 - **Das Einrichtungsformular fehlt.** Öffne die App als Administrator über Home Assistant. Am normalen Kvit-Port ist das Formular gesperrt. Ist Kvit schon verbunden, erscheint **Kvit öffnen**.
 - **Die App startet nicht.** Öffne den Reiter **Protokoll**. Prüfe die Angaben unter **Konfiguration**. Ist der Port belegt, wähle unter **Netzwerk** einen freien Port und passe gegebenenfalls das Ziel im Proxy an.
 - **Die Seite öffnet sich nicht.** Probiere im Heimnetz die IP-Adresse deines Home-Assistant-Rechners mit Port 3400, etwa `http://192.168.1.20:3400`. Bei einer falschen Weiterleitung leere das Feld **Feste Adresse von Kvit** und starte die App neu.
 - **Die Anmeldung scheitert oder die Ablage bleibt leer.** Prüfe zuerst, ob du dich direkt in Paperless anmelden kannst. Prüfe dann, ob das Dienstkonto noch aktiv ist und die nötigen Rechte hat. Wurde der Token ersetzt, trage den neuen Token in der Konfiguration ein. Eine zusätzliche Anmeldeseite vor Paperless kann die Verbindung blockieren.
 - **„Paperless antwortet nicht“ nach dem Start.** Paperless kann länger brauchen als Kvit. Warte etwa eine Minute. Kvit verbindet sich von selbst. Bleibt die Meldung, öffne Paperless direkt und prüfe das Protokoll der App. Nutzt du eine andere Paperless-App oder HTTPS, trage die erreichbare Adresse in Kvit ein.
+- **Neue Belege fehlen.** Prüfe in Paperless unter **Workflows**, ob **Kvit liest neue Dokumente** aktiv ist. Der Workflow gibt beim Hinzufügen dem Benutzer **kvit-dienst** das Recht **Anzeigen**. Für bereits vorhandene Belege kannst du die Freigabe am Dokument unter **Berechtigungen** ergänzen.
 - **Ein Beleg fehlt.** Öffne in Paperless beim Dokument **Berechtigungen** und prüfe den Eigentümer. Kvit zeigt dir eigene Dokumente und solche ohne Eigentümer. Eine Freigabe über **Anzeigen** bei einem fremden Dokument genügt in Kvit nicht. Dokumente ohne Eigentümer sehen alle. Warte nach einer Änderung etwa eine Minute.
 - **Die Wiederherstellung bricht ab.** Prüfe den freien Speicher und versuche es erneut. Bei einer beschädigten Sicherung wähle eine ältere.
+
+## Freigaben entziehen
+
+Bei einem Beleg mit Eigentümer kannst du in Paperless unter **Berechtigungen** das Recht **Anzeigen** für **kvit-dienst** entfernen. Sind auch keine weiteren Freigaben für dieses Konto wirksam, blendet Kvit den Beleg beim nächsten erfolgreichen Abgleich aus. Gibst du ihn wieder frei, bleiben die Haken erhalten. Bearbeitest du den Beleg, setzt der Workflow die Freigabe nicht erneut. Dokumente ohne Eigentümer kann jedes Konto mit dem allgemeinen Leserecht für Dokumente sehen.
+
+Willst du den Zugriff auf das ganze Archiv beenden, deaktiviere in Paperless das Konto **kvit-dienst** und den Workflow **Kvit liest neue Dokumente**. Das gilt auch, wenn du Kvit deinstallierst.

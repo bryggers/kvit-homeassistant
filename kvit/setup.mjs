@@ -11,6 +11,7 @@ const help = {
     starting: ['Paperless startet', 'Kvit verbindet sich von selbst. Das kann einige Minuten dauern.'],
     token: ['Paperless verbinden', 'Öffne in Home Assistant „Einstellungen › Apps › Kvit › Benutzeroberfläche öffnen“. Melde dich dort einmal mit deinem Paperless-Administratorkonto an.'],
     changed: ['Paperless-Adresse geändert', 'Kvit hat den Zugang für eine andere Adresse gespeichert. Stelle die bisherige Adresse wieder her oder trage den Token für dasselbe Archiv unter „Apps › Kvit › Konfiguration“ ein.'],
+    write: ['Schreibzugriff einrichten', 'Das automatisch eingerichtete Konto darf nur lesen. Öffne in Home Assistant „Einstellungen › Apps › Kvit › Konfiguration“. Schalte „Nur lesen“ ein oder trage den Token eines eigenen Kontos mit Schreibrechten ein. Speichere und starte Kvit neu.'],
     manual: ['API-Token eintragen', 'Für eine externe Paperless-Adresse mit HTTP brauchst du den API-Token eines eigenen Kontos. Kopiere ihn in Paperless unter „Mein Profil“. Füge ihn in Home Assistant unter „Apps › Kvit › Konfiguration“ ein und starte Kvit neu. Mit einer HTTPS-Adresse kannst du das Konto hier automatisch einrichten.'],
     error: ['Kvit kann Paperless nicht erkennen', 'Prüfe in Home Assistant, ob Paperless-ngx läuft. Kvit versucht es weiter. Du kannst die Adresse auch unter „Apps › Kvit › Konfiguration“ eintragen.'],
     address: ['Paperless-Adresse prüfen', 'Trage unter „Apps › Kvit › Konfiguration“ die erreichbare Adresse von Paperless ein. Verwendest du HTTPS, nimm den Namen aus dem Zertifikat.'],
@@ -54,7 +55,8 @@ form.onsubmit = async event => {
             method: 'POST', redirect: 'error',
             headers: { 'content-type': 'application/json', 'x-kvit-setup': form.dataset.key },
             body: JSON.stringify({ username: form.elements.username.value, password: form.elements.password.value,
-                code: form.elements.code.value, consent: form.elements.consent.checked })
+                code: form.elements.code.value, consent: form.elements.consent.checked,
+                confirmWorkflows: form.elements.workflows.checked })
         });
         if (r.ok) {
             form.reset();
@@ -67,6 +69,13 @@ form.onsubmit = async event => {
             return;
         }
         const data = await r.json();
+        if (data.confirmWorkflows) {
+            const checkbox = form.elements.workflows;
+            checkbox.parentElement.hidden = false;
+            checkbox.required = true;
+            checkbox.focus();
+            form.elements.code.value = '';
+        }
         if (data.mfa) {
             form.elements.code.parentElement.hidden = false;
             form.elements.code.value = '';
@@ -81,7 +90,7 @@ form.onsubmit = async event => {
     }
 };`;
 
-function form(url, key, readOnly) {
+function form(url, key, upgrade) {
     const target = url === internalUrl ? 'auf diesem Gerät' : 'unter ' + new URL(url).origin;
     return `<p>Melde dich einmal als Administrator bei Paperless ${target} an. Kvit speichert dein Passwort nicht.</p>
 <small data-http>Über HTTP geht dein Passwort unverschlüsselt durchs Netz. Verwende möglichst HTTPS und nur ein vertrautes Netz.</small>
@@ -89,9 +98,11 @@ function form(url, key, readOnly) {
 <label>Paperless-Benutzername<input name="username" autocomplete="username" required autocapitalize="none" spellcheck="false" maxlength="150"></label>
 <label>Passwort<input type="password" name="password" autocomplete="current-password" maxlength="1024" required></label>
 <label hidden>Bestätigungscode<input name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="100"></label>
-<label class="consent"><input type="checkbox" name="consent" required><span>Kvit darf das Konto „kvit-dienst“ mit Superuser-Rechten anlegen. Es hat vollen Zugriff auf alle Dokumente, auch auf persönliche Belege.</span></label>
-<p>${readOnly ? '„Nur lesen“ ist an. Kvit lässt deine Belege unverändert.' : '„Nur lesen“ ist aus. Kvit darf Belege ändern.'}</p>
-<p role="alert"></p><button>Paperless verbinden</button></form>
+<label class="consent"><input type="checkbox" name="consent" required><span>Kvit darf ${upgrade ? 'das bisherige Konto „kvit-dienst“ auf Leserechte beschränken' : 'das Lesekonto „kvit-dienst“ einrichten'} und ihm alle Belege zum Lesen freigeben, auch persönliche. Für neue Belege darf Kvit einen Workflow anlegen.</span></label>
+<p>Das Konto darf Belege weder ändern noch löschen. Paperless aktualisiert bei der Freigabe das Änderungsdatum. Bestehende Freigaben bleiben erhalten.</p>
+<p role="alert"></p>
+<label class="consent" hidden><input type="checkbox" name="workflows"><span>Ich habe die Workflows geprüft. Die aktiven dürfen bei der Freigabe laufen.</span></label>
+<button>Paperless verbinden</button></form>
 <details><summary>Vorhandenen API-Token verwenden</summary><p>Trage den Token unter „Einstellungen › Apps › Kvit › Konfiguration“ ein. Speichere und starte Kvit neu.</p></details>`;
 }
 
@@ -101,7 +112,7 @@ function page(res, state, setup) {
     let body = '<p>' + text + '</p>';
     let script = poll;
     if (setup && state === 'token') {
-        body = form(setup.url, setup.key, setup.readOnly);
+        body = form(setup.url, setup.key, setup.upgrade);
         script = submit;
     } else if (setup && state === 'ready') {
         const port = setup.port();
@@ -133,8 +144,9 @@ export function waiting(req, res, state) {
     return page(res, state);
 }
 
-export function setupMode(url, manual, changed) {
+export function setupMode(url, manual, changed, readOnly = true) {
     if (changed) return 'changed';
+    if (!readOnly) return 'write';
     if (manual && !url.startsWith('https://')) return 'manual';
     return 'token';
 }

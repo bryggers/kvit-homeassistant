@@ -1,4 +1,4 @@
-import { changedArchive, savedToken } from './pairing.mjs';
+import { changedArchive, savedToken, upgrading } from './pairing.mjs';
 import { setupMode, setupServer, title, waiting } from './setup.mjs';
 import { internalUrl, statusFile, webPortFile } from './supervisor.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -46,7 +46,7 @@ function configure(options) {
     }
     process.env.PAPERLESS_URL = paperless.href.replace(/\/+$/, '').replace(/\/dashboard$/, '');
     if (process.env.PAPERLESS_URL === internalUrl) process.env.PAPERLESS_INTERN = internalUrl;
-    const configured = token || (process.env.KVIT_SETUP && savedToken(process.env.PAPERLESS_URL, tokenFile));
+    const configured = token || (process.env.KVIT_SETUP && options.read_only !== false && savedToken(process.env.PAPERLESS_URL, tokenFile));
     if (configured) process.env.PAPERLESS_TOKEN = configured;
     process.env.PAPERLESS_NUR_LESEN = options.read_only === false ? 'aus' : 'an';
 }
@@ -109,7 +109,8 @@ async function start() {
     const options = JSON.parse(readFileSync(0, 'utf8'));
     configure(options);
     const mode = setupMode(process.env.PAPERLESS_URL, !!options.paperless_url,
-        !!process.env.KVIT_SETUP && !process.env.PAPERLESS_TOKEN && changedArchive(process.env.PAPERLESS_URL, tokenFile));
+        !!process.env.KVIT_SETUP && !process.env.PAPERLESS_TOKEN && changedArchive(process.env.PAPERLESS_URL, tokenFile),
+        options.read_only !== false);
     let state = 'checking';
     let handler;
     const activation = new AbortController();
@@ -142,7 +143,7 @@ async function start() {
     await once(server, 'listening');
     const setup = process.env.KVIT_SETUP && await setupServer({
         url: process.env.PAPERLESS_URL, file: tokenFile, origin: origin?.origin,
-        readOnly: options.read_only !== false, port: webPort,
+        upgrade: upgrading(process.env.PAPERLESS_URL, tokenFile), port: webPort,
         state() {
             if (handler) return 'ready';
             if (state !== 'token') return state;

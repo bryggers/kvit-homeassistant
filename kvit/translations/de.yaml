@@ -7,7 +7,7 @@ configuration:
     description: Nur für ein vorhandenes Dienstkonto. Zum automatischen Verbinden leer lassen und die Benutzeroberfläche von Kvit öffnen.
   read_only:
     name: Nur lesen
-    description: Solange das eingeschaltet ist, ändert Kvit in Paperless nichts.
+    description: Das automatische Konto darf nur lesen. Zum Ändern brauchst du einen eigenen Token mit Schreibrechten.
   origin:
     name: Feste Adresse von Kvit
     description: Im Heimnetz leer lassen. Bei einem Proxy hier die HTTPS-Adresse eintragen, etwa https://kvit.example.org.
