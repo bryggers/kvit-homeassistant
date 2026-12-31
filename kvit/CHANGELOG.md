@@ -1,5 +1,10 @@
 ## Unveröffentlicht
 
+- Kvit erkennt Paperless-ngx auf demselben Gerät und wartet, bis es bereit ist. Zum Verbinden genügt der Token. Eine eigene Adresse bleibt erhalten.
+- Fehlt Paperless, zeigt Kvit den Installationslink. Belege lassen sich auch ohne eigenen Paperless-Port im Original öffnen.
+- Beim Neustart wartet Kvit auf den laufenden Abgleich. Bei der Einrichtung startet es nach dem Speichern des Tokens sofort neu.
+- Kvit erkennt den ersten Posteingang auch, wenn du ihn nach dem Start einrichtest. Abgehakte Briefe bleiben abgehakt.
+- „Nur lesen“ schützt das Posteingangs-Tag auch nach dem Wechsel auf Schreibzugriff.
 - Die Anleitung erklärt, wie du Paperless und Kvit auf demselben Gerät einrichtest und die Originaldokumente mitsicherst.
 - Die Anleitung zeigt, wie du den Token anlegst und welche zwei Leserechte dein persönliches Paperless-Konto braucht.
 - Kvit startet nach dem Zurückspielen einer Sicherung in Home Assistant OS wieder. Datenbank und Schlüssel bleiben privat.

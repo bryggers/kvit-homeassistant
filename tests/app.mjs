@@ -81,6 +81,33 @@ test('Webdienst nennt den internen Hostnamen und Port des Supervisors', t => {
     assert.equal(output.toString().trim(), 'http://local-kvit:3000');
 });
 
+test('Ohne Token bleibt die Einrichtung schreibgeschützt und die App lässt sich sofort neu starten', { timeout: 8000 }, async t => {
+    const dir = mkdtempSync('/tmp/kvit-warten-');
+    symlinkSync(source + '/node_modules', dir + '/node_modules');
+    for (const file of ['server.mjs', 'supervisor.mjs']) copyFileSync(root + '/kvit/' + file, dir + '/' + file);
+    const socket = createServer().listen(0, '127.0.0.1');
+    await once(socket, 'listening');
+    const port = socket.address().port;
+    socket.close();
+    const web = spawn(process.execPath, ['server.mjs'], {
+        cwd: dir, env: { HOST: '127.0.0.1', PORT: String(port), PUSH_DIR: dir }
+    });
+    t.after(async () => {
+        await stop(web, 'SIGKILL');
+        rmSync(dir, { recursive: true, force: true });
+    });
+    web.stdin.end(JSON.stringify({ paperless_url: 'http://privat.test', paperless_token: '' }));
+    await Promise.race([once(web.stdout, 'data'), once(web, 'exit').then(() => assert.fail('Start fehlgeschlagen'))]);
+    const url = 'http://127.0.0.1:' + port;
+    const r = await fetch(url);
+    assert.equal(r.headers.get('x-kvit-status'), 'token');
+    assert.ok(!(await r.text()).includes('privat.test'));
+    assert.equal((await fetch(url + '/api/v1/info')).status, 503);
+    assert.equal((await fetch(url + '/einrichten', { method: 'POST' })).status, 503);
+    assert.equal((await fetch(url + '/gesundheit')).status, 200);
+    await stop(web, 'SIGTERM');
+});
+
 test('Feste Adresse lässt interne API-Aufrufe zu und leitet Browser weiter', { timeout: 10000 }, async t => {
     const dir = mkdtempSync('/tmp/kvit-proxy-');
     let web;
@@ -90,6 +117,7 @@ test('Feste Adresse lässt interne API-Aufrufe zu und leitet Browser weiter', { 
     });
     symlinkSync(source + '/node_modules', dir + '/node_modules');
     copyFileSync(root + '/kvit/server.mjs', dir + '/server.mjs');
+    copyFileSync(root + '/kvit/supervisor.mjs', dir + '/supervisor.mjs');
     mkdirSync(dir + '/src/lib/server/db', { recursive: true });
     writeFileSync(dir + '/src/lib/server/db/migrate.ts', '');
     mkdirSync(dir + '/build');
@@ -158,6 +186,7 @@ test('Home Assistant mit PostgreSQL 18', { timeout: 90000 }, async t => {
     sql('SELECT pg_reload_conf()');
     for (const path of ['build', 'node_modules', 'src', 'drizzle', 'package.json']) symlinkSync(source + '/' + path, dir + '/' + path);
     copyFileSync(root + '/kvit/server.mjs', dir + '/server.mjs');
+    copyFileSync(root + '/kvit/supervisor.mjs', dir + '/supervisor.mjs');
     const socket = createServer().listen(0, '127.0.0.1');
     await once(socket, 'listening');
     const port = socket.address().port;
@@ -172,7 +201,12 @@ test('Home Assistant mit PostgreSQL 18', { timeout: 90000 }, async t => {
     };
     let tokenSeen = false;
     const paperless = createServer((req, res) => {
-        if (req.headers.authorization === 'Token ' + secret && req.url.startsWith('/archiv/api/')) tokenSeen = true;
+        if (!tokenSeen && req.headers.authorization === 'Token ' + secret && req.url.startsWith('/archiv/api/')) {
+            tokenSeen = true;
+            // Die erste Antwort kommt erst, wenn der Neustart schon läuft.
+            setTimeout(() => res.writeHead(401).end('{}'), 400);
+            return;
+        }
         const basic = 'Basic ' + Buffer.from('Probe:' + secret).toString('base64');
         res.setHeader('content-type', 'application/json');
         if (req.url === '/archiv/api/ui_settings/' && req.headers.authorization === basic) {
@@ -227,7 +261,12 @@ test('Home Assistant mit PostgreSQL 18', { timeout: 90000 }, async t => {
         for (let i = 0; i < 100 && !tokenSeen; i++) await sleep(50);
         assert.equal(tokenSeen, true);
     });
-    await stop(web, 'SIGTERM');
+    await t.test('Neustart während des Abgleichs lässt keine Datenbankverbindung offen', async () => {
+        const timeout = setTimeout(() => web.kill('SIGKILL'), 8000);
+        await stop(web, 'SIGTERM');
+        clearTimeout(timeout);
+        assert.equal(web.exitCode, 0);
+    });
 
     await t.test('Neustart behält das Konto und leitet den App-Knopf zur HTTPS-Adresse um', async () => {
         await start({ ...options, origin: 'https://kvit.example.org/' });

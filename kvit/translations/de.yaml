@@ -1,10 +1,10 @@
 configuration:
   paperless_url:
     name: Adresse von Paperless
-    description: Zum Beispiel https://papier.example.org. Nimm die Adresse, unter der Paperless im Heimnetz erreichbar ist.
+    description: Für die Paperless-App auf diesem Gerät leer lassen. Sonst die erreichbare Adresse eintragen, etwa https://papier.example.org.
   paperless_token:
     name: API-Token von Paperless
-    description: In Paperless unter „Mein Profil“. Nimm ein eigenes Konto für Kvit mit Zugriff auf alle Dokumente.
+    description: Kopiere den Token in Paperless unter „Mein Profil“ mit einem eigenen Konto für Kvit. Die Paperless-App auf diesem Gerät erkennt Kvit selbst.
   read_only:
     name: Nur lesen
     description: Solange das eingeschaltet ist, ändert Kvit in Paperless nichts.
