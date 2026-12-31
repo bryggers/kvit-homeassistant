@@ -2,7 +2,7 @@
 set -eu
 cd /app
 su-exec postgres:appdata env -i PATH="$PATH" PGHOST=/run/postgresql /usr/local/bin/database prepare
-exec su-exec kvit:appdata env -i PATH="$PATH" TZ="${TZ:-Europe/Berlin}" NODE_ENV=production \
+exec su-exec kvit:appdata env -i PATH="$PATH" TZ="${TZ:-Europe/Berlin}" NODE_ENV=production KVIT_SETUP=1 \
     EIGENE_ADRESSE="http://$(hostname):3000" \
     DATABASE_URL='postgres://kvit@localhost/kvit?host=/run/postgresql' BODY_SIZE_LIMIT=64M \
     node server.mjs < /data/options.json

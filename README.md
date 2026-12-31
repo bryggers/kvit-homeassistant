@@ -9,9 +9,15 @@
 3. Entpacke das Testpaket. Kopiere den Ordner `kvit` in die Freigabe. Die Datei `config.yaml` liegt direkt in diesem Ordner. Wenn du Samba share nur dafür brauchst, kannst du die App jetzt stoppen.
 4. Öffne wieder **Einstellungen › Apps › App installieren**. Wähle im Menü **Nach Updates suchen**. Tippe unter **Local apps** auf **Kvit**, dann auf **Installieren**. Home Assistant baut die App auf deinem Gerät. Das kann einige Minuten dauern.
 
-Für die Verbindung brauchst du einen API-Token aus dem Profil eines eigenen Paperless-Kontos für Kvit. Für deine persönliche Anmeldung genügen unter **Benutzer & Gruppen** die Rechte **Anzeigen** bei **Document** und **UISettings**.
+## Paperless verbinden
 
-Kvit findet die Paperless-App auf demselben Gerät. Füge unter **Konfiguration** nur den Token ein. Wenn du Paperless separat betreibst, blende die optionalen Einstellungen ein und trage auch die Adresse ein. Lass **Nur lesen** zunächst an. Speichere, tippe auf **Info › Starten** und öffne die Benutzeroberfläche. Melde dich mit deinem persönlichen Paperless-Konto an.
+1. Starte Kvit ohne Eingaben. Öffne in Home Assistant als Administrator **Apps › Kvit › Benutzeroberfläche öffnen**. Kvit erkennt die Paperless-App auf demselben Gerät.
+2. Melde dich dort einmal mit deinem Paperless-Administratorkonto an. Bestätige, dass Kvit ein eigenes Konto mit Zugriff auf alle Belege anlegen darf. Tippe auf **Paperless verbinden**. Falls du einen zweiten Faktor verwendest, gib den aktuellen Code ein.
+3. Tippe auf **Kvit öffnen** und melde dich mit deinem persönlichen Paperless-Konto an. Speichere die Adresse als Lesezeichen. „Nur lesen“ ist anfangs an.
+
+Kvit holt den API-Token selbst. Dein Adminpasswort speichert Kvit nicht. Das Konto **kvit-dienst** hat in Paperless volle Rechte, damit Kvit auch Dokumente mit Eigentümer findet. Der Lesemodus begrenzt, was Kvit selbst ändert.
+
+Läuft Paperless separat oder hast du schon einen Token, nutze die [optionalen Einstellungen](kvit/DOCS.md#eigene-adresse-oder-vorhandener-token).
 
 Du kannst Kvit auch vor Paperless starten. Kvit zeigt den Installationslink und wartet auf die App. Ohne freigegebenen Paperless-Port öffnest du den Beleg in Kvit über **Original**. [Dokumente direkt in Paperless bearbeiten](kvit/DOCS.md#ein-dokument-öffnen)
 

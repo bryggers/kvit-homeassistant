@@ -15,7 +15,7 @@ if (!dockerfile.includes(copy)) throw new Error('Die Quelle für den Kvit-Server
 mkdirSync(target);
 mkdirSync(target + '/kvit');
 for (const name of ['LICENSE', 'README.md', 'repository.yaml', 'kvit/.gitattributes', 'kvit/CHANGELOG.md',
-    'kvit/config.yaml', 'kvit/DOCS.md', 'kvit/icon.png', 'kvit/rootfs', 'kvit/server.mjs', 'kvit/supervisor.mjs', 'kvit/translations']) {
+    'kvit/config.yaml', 'kvit/DOCS.md', 'kvit/icon.png', 'kvit/rootfs', 'kvit/server.mjs', 'kvit/supervisor.mjs', 'kvit/setup.mjs', 'kvit/pairing.mjs', 'kvit/translations']) {
     cpSync(root + '/' + name, target + '/' + name, { recursive: true });
 }
 const dir = target + '/kvit/';

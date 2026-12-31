@@ -4,7 +4,7 @@ configuration:
     description: Für die Paperless-App auf diesem Gerät leer lassen. Sonst die erreichbare Adresse eintragen, etwa https://papier.example.org.
   paperless_token:
     name: API-Token von Paperless
-    description: Kopiere den Token in Paperless unter „Mein Profil“ mit einem eigenen Konto für Kvit. Die Paperless-App auf diesem Gerät erkennt Kvit selbst.
+    description: Nur für ein vorhandenes Dienstkonto. Zum automatischen Verbinden leer lassen und die Benutzeroberfläche von Kvit öffnen.
   read_only:
     name: Nur lesen
     description: Solange das eingeschaltet ist, ändert Kvit in Paperless nichts.

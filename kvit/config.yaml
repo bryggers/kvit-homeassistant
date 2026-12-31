@@ -10,6 +10,9 @@ init: false
 hassio_api: true
 hassio_role: default
 timeout: 60
+ingress: true
+ingress_port: 8099
+panel_admin: true
 ports:
   3000/tcp: 3400
 ports_description:
@@ -20,7 +23,6 @@ backup_post: /usr/local/bin/backup-post
 backup_exclude:
   - database/local
 options:
-  paperless_token: ""
   read_only: true
 schema:
   paperless_url: url?

@@ -10,9 +10,9 @@ RUN apk add --no-cache icu-data-full nodejs-current postgresql18 postgresql18-cl
 
 WORKDIR /app
 COPY --from=upstream /app/ /app/
-COPY server.mjs supervisor.mjs ./
+COPY server.mjs supervisor.mjs pairing.mjs setup.mjs ./
 COPY rootfs/ /
-RUN chmod 644 /app/server.mjs /app/supervisor.mjs \
+RUN chmod 644 /app/server.mjs /app/supervisor.mjs /app/setup.mjs /app/pairing.mjs \
     && chmod 755 /etc /usr /usr/local /usr/local/bin /usr/local/bin/backup-* /usr/local/bin/database \
     /etc/s6-overlay/s6-rc.d/postgres/run /etc/s6-overlay/s6-rc.d/postgres/finish \
     /etc/s6-overlay/s6-rc.d/paperless/run /etc/s6-overlay/s6-rc.d/paperless/finish \

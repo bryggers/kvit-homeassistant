@@ -1,4 +1,6 @@
-import { installUrl, internalUrl, statusFile } from './supervisor.mjs';
+import { changedArchive, savedToken } from './pairing.mjs';
+import { setupMode, setupServer, title, waiting } from './setup.mjs';
+import { internalUrl, statusFile, webPortFile } from './supervisor.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
@@ -22,6 +24,8 @@ function address(value) {
     return url;
 }
 
+const tokenFile = '/data/connection/paperless.json';
+
 function configure(options) {
     if (options.origin) {
         const url = address(options.origin);
@@ -42,7 +46,8 @@ function configure(options) {
     }
     process.env.PAPERLESS_URL = paperless.href.replace(/\/+$/, '').replace(/\/dashboard$/, '');
     if (process.env.PAPERLESS_URL === internalUrl) process.env.PAPERLESS_INTERN = internalUrl;
-    if (token) process.env.PAPERLESS_TOKEN = token;
+    const configured = token || (process.env.KVIT_SETUP && savedToken(process.env.PAPERLESS_URL, tokenFile));
+    if (configured) process.env.PAPERLESS_TOKEN = configured;
     process.env.PAPERLESS_NUR_LESEN = options.read_only === false ? 'aus' : 'an';
 }
 
@@ -59,34 +64,13 @@ function pushKeys() {
     process.env.VAPID_SUBJECT = 'https://github.com/bryggers/kvit';
 }
 
-const help = {
-    checking: ['Kvit sucht Paperless', 'Die Seite öffnet sich von selbst, sobald Paperless bereit ist.'],
-    missing: ['Paperless einrichten', `<a href="${installUrl}" target="_blank" rel="noreferrer">Paperless-ngx in Home Assistant installieren</a> und starten. Öffne dann die App und lege dein erstes Konto an.</p><p>Läuft Paperless auf einem anderen Gerät? Öffne in Home Assistant „Einstellungen › Apps › Kvit › Konfiguration“. Blende die optionalen Felder ein und trage Adresse und API-Token ein.`],
-    stopped: ['Paperless starten', 'Öffne in Home Assistant „Einstellungen › Apps › Paperless-ngx“ und tippe auf „Starten“. Kvit wartet hier.'],
-    starting: ['Paperless startet', 'Kvit verbindet sich von selbst. Das kann einige Minuten dauern.'],
-    token: ['Paperless verbinden', 'Öffne in Paperless „Mein Profil“ mit dem Konto für Kvit. Kopiere den API-Authentifizierungstoken. Ist das Feld leer, tippe auf den runden Pfeil daneben.</p><p>Füge ihn in Home Assistant unter „Einstellungen › Apps › Kvit › Konfiguration“ ein. Speichere und starte Kvit neu.'],
-    error: ['Kvit kann Paperless nicht erkennen', 'Prüfe in Home Assistant, ob Paperless-ngx läuft. Kvit versucht es weiter. Du kannst die Adresse auch unter „Apps › Kvit › Konfiguration“ eintragen.'],
-    address: ['Paperless-Adresse prüfen', 'Trage unter „Apps › Kvit › Konfiguration“ die erreichbare Adresse von Paperless ein. Verwendest du HTTPS, nimm den Namen aus dem Zertifikat.']
-};
-
-function waiting(req, res, state) {
-    res.setHeader('Cache-Control', 'no-store');
-    if (req.url === '/gesundheit') return res.writeHead(state === 'checking' ? 503 : 200).end();
-    if (!['GET', 'HEAD'].includes(req.method) || req.url.startsWith('/api/')) return res.writeHead(503).end();
-    const [title, text] = help[state];
-    res.writeHead(200, {
-        'content-type': 'text/html; charset=utf-8', 'x-kvit-status': state,
-        'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff',
-        'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"
-    }).end(`<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title} · Kvit</title><style>:root{color-scheme:light dark;font:112.5%/1.55 system-ui}main{overflow-wrap:anywhere;max-width:31em;margin:12vh auto;padding:0 1em}h1{font-size:1.55em;line-height:1.2}</style>
-<main><h1>${title}</h1><p>${text}</p></main>
-<script>setInterval(async () => {
+function webPort() {
     try {
-        const response = await fetch('/', { method: 'HEAD', cache: 'no-store' });
-        if (response.ok && response.headers.get('x-kvit-status') !== '${state}') location.reload();
-    } catch { /* Beim App-Neustart ist Kvit kurz nicht erreichbar. */ }
-}, 4000)</script></html>`);
+        const port = Number(readFileSync(webPortFile, 'utf8'));
+        return Number.isInteger(port) && port > 0 && port <= 65535 ? port : null;
+    } catch {
+        return null;
+    }
 }
 
 function status() {
@@ -124,8 +108,12 @@ async function connection(options) {
 async function start() {
     const options = JSON.parse(readFileSync(0, 'utf8'));
     configure(options);
+    const mode = setupMode(process.env.PAPERLESS_URL, !!options.paperless_url,
+        !!process.env.KVIT_SETUP && !process.env.PAPERLESS_TOKEN && changedArchive(process.env.PAPERLESS_URL, tokenFile));
     let state = 'checking';
     let handler;
+    const activation = new AbortController();
+    let closing = false;
     function handle(req, res) {
         if (!handler) return waiting(req, res, state);
         req.headers['x-app-scheme'] = 'http';
@@ -137,7 +125,7 @@ async function start() {
         // Die Apps sprechen intern direkt mit der API, auch bei fester Browser-Adresse.
         if (internal && req.headers.host === internal.host && !req.headers.cookie && !req.headers.origin &&
             /^\/api\/v1\/[a-zA-Z0-9_/-]+(?:\?|$)/.test(req.url)) return handle(req, res);
-        // „Weboberfläche öffnen“ zeigt auf den lokalen Port, auch mit HTTPS.
+        // Auch lokale Lesezeichen führen bei fester Adresse zum eingetragenen Proxy.
         if (origin && req.url !== '/gesundheit' &&
             (req.headers.host !== origin.host ||
              (origin.protocol === 'https:' && req.headers['x-forwarded-proto'] !== 'https'))) {
@@ -152,19 +140,48 @@ async function start() {
     });
     server.listen(Number(process.env.PORT || 3000), process.env.HOST || '0.0.0.0');
     await once(server, 'listening');
+    const setup = process.env.KVIT_SETUP && await setupServer({
+        url: process.env.PAPERLESS_URL, file: tokenFile, origin: origin?.origin,
+        readOnly: options.read_only !== false, port: webPort,
+        state() {
+            if (handler) return 'ready';
+            if (state !== 'token') return state;
+            if (!options.paperless_url && status().state !== 'started') return 'checking';
+            return mode;
+        },
+        connected() {
+            const token = savedToken(process.env.PAPERLESS_URL, tokenFile);
+            if (!token) throw new Error();
+            process.env.PAPERLESS_TOKEN = token;
+            state = 'activating';
+            activation.abort();
+        }
+    });
     for (const signal of ['SIGINT', 'SIGTERM']) {
         process.once(signal, () => {
-            if (!handler) process.exit(0);
+            closing = true;
+            if (!handler) {
+                if (!setup) process.exit(0);
+                // Einen laufenden Auftrag zur Kontoanlage fertig speichern.
+                setup.close(() => process.exit(0));
+                return;
+            }
+            if (setup) setup.close();
             server.close(() => process.emit('sveltekit:shutdown', signal));
             setTimeout(() => server.closeAllConnections(), 10000).unref();
         });
     }
     for (;;) {
         const next = await connection(options);
+        if (closing) return;
         if (next === 'ready') break;
-        if (next !== state) console.log('Kvit:', help[next][0]);
+        if (next !== state) console.log('Kvit:', title(next));
         state = next;
-        await sleep(next === 'token' ? 60000 : 3500);
+        if (next === 'token') {
+            await sleep(60000, null, { signal: activation.signal }).catch(e => {
+                if (e.name !== 'AbortError') throw e;
+            });
+        } else await sleep(3500);
     }
     if (!options.paperless_url) {
         updatePort(origin);

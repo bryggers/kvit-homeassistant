@@ -13,6 +13,10 @@ const root = resolve(import.meta.dirname, '..');
 const source = process.env.APP_DIR || resolve(root, '../kvit/app');
 const database = root + '/kvit/rootfs/usr/local/bin/database';
 
+function copyServer(dir) {
+    for (const file of ['server.mjs', 'supervisor.mjs', 'setup.mjs', 'pairing.mjs']) copyFileSync(root + '/kvit/' + file, dir + '/' + file);
+}
+
 function vorbereiten(dir) {
     // Ohne Root laufen alle Schritte mit der eigenen Gruppe. Vor PostgreSQL anhalten.
     const run = readFileSync(root + '/kvit/rootfs/etc/s6-overlay/s6-rc.d/postgres/run', 'utf8')
@@ -32,7 +36,7 @@ test('Dienste dürfen den Datenordner durchqueren, private Dateien bleiben gesch
     const mode = path => statSync(dir + '/data' + path).mode & 0o777;
     assert.equal(mode(''), 0o710);
     for (const path of ['/options.json', '/privat']) assert.equal(mode(path), 0o600);
-    for (const path of ['/database', '/push']) assert.equal(mode(path), 0o700);
+    for (const path of ['/database', '/push', '/connection']) assert.equal(mode(path), 0o700);
 });
 
 test('Nach dem HAOS-Import sind Datenbankdateien und Schlüssel wieder privat', t => {
@@ -41,7 +45,8 @@ test('Nach dem HAOS-Import sind Datenbankdateien und Schlüssel wieder privat', 
     const data = dir + '/data';
     mkdirSync(data + '/database/pg/base', { recursive: true });
     mkdirSync(data + '/push');
-    const paths = ['/database/pg/base/123', '/database/backup.dump', '/push/vapid.json'];
+    mkdirSync(data + '/connection');
+    const paths = ['/database/pg/base/123', '/database/backup.dump', '/push/vapid.json', '/connection/paperless.json'];
     writeFileSync(data + '/options.json', '{}');
     for (const path of paths) writeFileSync(data + path, 'Test', { mode: 0o644 });
     vorbereiten(dir);
@@ -84,7 +89,7 @@ test('Webdienst nennt den internen Hostnamen und Port des Supervisors', t => {
 test('Ohne Token bleibt die Einrichtung schreibgeschützt und die App lässt sich sofort neu starten', { timeout: 8000 }, async t => {
     const dir = mkdtempSync('/tmp/kvit-warten-');
     symlinkSync(source + '/node_modules', dir + '/node_modules');
-    for (const file of ['server.mjs', 'supervisor.mjs']) copyFileSync(root + '/kvit/' + file, dir + '/' + file);
+    copyServer(dir);
     const socket = createServer().listen(0, '127.0.0.1');
     await once(socket, 'listening');
     const port = socket.address().port;
@@ -116,8 +121,7 @@ test('Feste Adresse lässt interne API-Aufrufe zu und leitet Browser weiter', { 
         rmSync(dir, { recursive: true, force: true });
     });
     symlinkSync(source + '/node_modules', dir + '/node_modules');
-    copyFileSync(root + '/kvit/server.mjs', dir + '/server.mjs');
-    copyFileSync(root + '/kvit/supervisor.mjs', dir + '/supervisor.mjs');
+    copyServer(dir);
     mkdirSync(dir + '/src/lib/server/db', { recursive: true });
     writeFileSync(dir + '/src/lib/server/db/migrate.ts', '');
     mkdirSync(dir + '/build');
@@ -185,8 +189,7 @@ test('Home Assistant mit PostgreSQL 18', { timeout: 90000 }, async t => {
     appendFileSync(pgdata + '/pg_ident.conf', 'app ' + userInfo().username + ' kvit\n');
     sql('SELECT pg_reload_conf()');
     for (const path of ['build', 'node_modules', 'src', 'drizzle', 'package.json']) symlinkSync(source + '/' + path, dir + '/' + path);
-    copyFileSync(root + '/kvit/server.mjs', dir + '/server.mjs');
-    copyFileSync(root + '/kvit/supervisor.mjs', dir + '/supervisor.mjs');
+    copyServer(dir);
     const socket = createServer().listen(0, '127.0.0.1');
     await once(socket, 'listening');
     const port = socket.address().port;
