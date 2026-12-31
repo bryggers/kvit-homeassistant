@@ -4,6 +4,16 @@ Kvit zeigt Dokumente, offene Rechnungen und Fristen aus Paperless-ngx. Du brauch
 
 Über HTTP gehen Passwörter, Token und Dokumente unverschlüsselt durchs Netz. Verwende für Paperless und Home Assistant möglichst HTTPS. Sind fremde Geräte im Netz, richte auch für Kvit vor der Anmeldung [HTTPS](#https-und-mitteilungen) ein.
 
+## Paperless auf demselben Gerät
+
+Wenn du Paperless schon separat betreibst, gehe direkt zu [Paperless verbinden](#paperless-verbinden).
+
+1. Öffne [Paperless-ngx von Benoit Anastay in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=ca5234a0_paperless-ngx&repository_url=https%3A%2F%2Fgithub.com%2FBenoitAnastay%2Fhome-assistant-addons-repository). Alternativ wähle unter **Einstellungen › Apps › App installieren** im Menü **Repositorys › Hinzufügen**. Gib `https://github.com/BenoitAnastay/home-assistant-addons-repository` ein.
+2. Installiere **Paperless-ngx**. Trage unter **Konfiguration › Main Language** für deutsche und englische Scans `deu+eng` ein. Speichere die Einstellung.
+3. Schalte unter **Netzwerk** die Option **Deaktivierte Ports einblenden** ein. Trage bei **80/tcp** den freien Port `8000` ein und speichere auch diesen Abschnitt. Starte die App oder bestätige den Neustart. **Öffne den Port nur im Heimnetz. Gib ihn nicht im Router frei.**
+4. Öffne im Browser die Adresse deines Home-Assistant-Geräts mit dem neuen Port, etwa `http://homeassistant.local:8000`. Verwende bei Bedarf die IP-Adresse. Lege das erste Paperless-Konto an. Es hat Adminrechte. Wenn du dich über Home Assistant registrierst und danach auf der Übersicht landest, öffne Paperless erneut.
+5. Nimm dieselbe Adresse mit Port für Kvit. So öffnet der Link **Paperless** bei einem Beleg direkt das passende Dokument. Die Adresse aus der Home-Assistant-Seitenleiste führt zur Oberfläche von Home Assistant.
+
 ## Paperless verbinden
 
 1. Öffne in Paperless **Benutzer & Gruppen › Benutzer hinzufügen**. Richte ein eigenes Konto für Kvit ein. Mit **Superuser** kann Kvit auch Dokumente mit Eigentümer lesen. Verwende dieses Konto nur für die Verbindung.
@@ -41,13 +51,20 @@ Für Mitteilungen braucht dein Handy eine eigene HTTPS-Adresse für Kvit. Die HT
 
 ## Sicherung und Wiederherstellung
 
-Wähle unter **Einstellungen › System › Sicherungen** die App **Kvit** mit aus. Die Sicherung enthält die Einstellungen, die Datenbank und die Schlüssel für Mitteilungen. Sichere Paperless samt Originaldokumenten getrennt. Bewahre die Sicherung verschlüsselt auf und lege den Notfallschlüssel getrennt ab.
+Wähle unter **Einstellungen › System › Backups** die App **Kvit** mit aus. Das Backup enthält ihre Einstellungen, die Datenbank und die Schlüssel für Mitteilungen.
 
-Stelle die App über dieselbe Seite wieder her. Wenn sie danach noch gestoppt ist, tippe unter **Info** auf **Starten**. Bei einer Sicherung im laufenden Betrieb lädt Kvit zuerst die Datenbank aus der Sicherung. Das kann einige Minuten dauern. Melde dich danach neu an. Prüfe bei einer neuen Adresse auch die Mitteilungen.
+- Läuft auch Paperless auf diesem Gerät, wähle **Paperless-ngx** und **Share-Ordner** mit aus. Ohne den Share-Ordner fehlen die Originaldokumente. Stelle beide Apps und den Ordner aus demselben Backup wieder her. Dabei setzt Home Assistant auch andere Dateien im Share-Ordner auf diesen Stand zurück.
+- Läuft Paperless separat, sichere dort die Datenbank und die Dokumente.
+
+Bewahre das Backup verschlüsselt auf und lege den Notfallschlüssel getrennt ab.
+
+Wenn eine App nach der Wiederherstellung gestoppt ist, tippe unter **Info** auf **Starten**. Bei einer Sicherung im laufenden Betrieb lädt Kvit zuerst die Datenbank aus der Sicherung. Das kann einige Minuten dauern. Melde dich danach neu an. Prüfe bei einer neuen Adresse auch die Mitteilungen.
 
 ## Wenn etwas nicht klappt
 
 - **Die App startet nicht.** Öffne den Reiter **Protokoll**. Prüfe die Angaben unter **Konfiguration**. Ist der Port belegt, wähle unter **Netzwerk** einen freien Port und passe gegebenenfalls das Ziel im Proxy an.
 - **Die Seite öffnet sich nicht.** Probiere im Heimnetz die IP-Adresse deines Home-Assistant-Rechners mit Port 3400, etwa `http://192.168.1.20:3400`. Bei einer falschen Weiterleitung leere das Feld **Feste Adresse von Kvit** und starte die App neu.
 - **Die Anmeldung scheitert oder die Ablage bleibt leer.** Prüfe zuerst, ob du dich direkt in Paperless anmelden kannst. Prüfe dann den Token und die Rechte des Kvit-Kontos. Eine zusätzliche Anmeldeseite vor Paperless kann die Verbindung blockieren.
+- **„Paperless antwortet nicht“ nach dem Start.** Paperless kann länger brauchen als Kvit. Warte etwa eine Minute. Kvit verbindet sich von selbst. Bleibt die Meldung, öffne die in Kvit eingetragene Paperless-Adresse im Browser und prüfe, ob die App läuft.
+- **Ein Beleg fehlt.** Öffne in Paperless beim Dokument **Berechtigungen** und prüfe den Eigentümer. Kvit zeigt dir eigene Dokumente und solche ohne Eigentümer. Eine Freigabe über **Anzeigen** bei einem fremden Dokument genügt in Kvit nicht. Dokumente ohne Eigentümer sehen alle. Warte nach einer Änderung etwa eine Minute.
 - **Die Wiederherstellung bricht ab.** Prüfe den freien Speicher und versuche es erneut. Bei einer beschädigten Sicherung wähle eine ältere.
