@@ -1,3 +1,9 @@
+## 0.8.7
+
+- Verbinde Kvit mit Styr und wähle in der App-Konfiguration unter **Kassenbons automatisch erkennen** deinen eigenen Server, Claude oder OpenAI. Nach dem Update bleibt die Erkennung aus, bis du einen Anbieter auswählst.
+- Kvit liest neue Bons und die der letzten sieben Tage. Der Anbieter erhält Bilder möglicher Kassenbons, deren Titel und die Lebensmittelnamen aus Styr. Das gilt auch für persönliche Belege. Verwechslungen und Kosten sind möglich.
+- Prüfe die Artikel in Kvit und tippe auf **Einräumen**. Bereits erfasste Mengen berücksichtigt Kvit dabei.
+
 ## 0.8.6
 
 - Du kannst Kvit direkt aus dem App-Store von Home Assistant installieren, sobald du das Repository hinzugefügt hast. PostgreSQL und die Sicherung der Kvit-Daten sind dabei.

@@ -1,5 +1,5 @@
 name: Kvit
-version: "0.8.6"
+version: "0.8.7"
 slug: kvit
 description: Dokumente aus Paperless-ngx durchsehen, Rechnungen und Fristen im Blick behalten
 url: https://github.com/bryggers/kvit-homeassistant
@@ -24,8 +24,15 @@ backup_exclude:
   - database/local
 options:
   read_only: true
+  receipt_provider: Aus
 schema:
   paperless_url: url?
   paperless_token: password?
   read_only: bool
   origin: url?
+  receipt_provider: list(Aus|Eigener Server|Claude|OpenAI)
+  receipt_url: url?
+  receipt_model: str?
+  receipt_server_key: password?
+  receipt_claude_key: password?
+  receipt_openai_key: password?

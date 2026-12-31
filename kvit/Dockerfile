@@ -1,18 +1,18 @@
-ARG APP_IMAGE=ghcr.io/bryggers/kvit:0.8.6
+ARG APP_IMAGE=ghcr.io/bryggers/kvit:0.8.7
 FROM ${APP_IMAGE} AS upstream
 FROM ghcr.io/home-assistant/base:3.24
 
 ARG BUILD_ARCH
-ARG BUILD_VERSION=0.8.6
+ARG BUILD_VERSION=0.8.7
 
 RUN apk add --no-cache icu-data-full nodejs-current postgresql18 postgresql18-client su-exec tzdata \
     && addgroup -S appdata && addgroup -g 1001 kvit && adduser -D -u 1001 -G kvit kvit
 
 WORKDIR /app
 COPY --from=upstream /app/ /app/
-COPY server.mjs supervisor.mjs pairing.mjs setup.mjs ./
+COPY server.mjs supervisor.mjs pairing.mjs setup.mjs options.mjs ./
 COPY rootfs/ /
-RUN chmod 644 /app/server.mjs /app/supervisor.mjs /app/setup.mjs /app/pairing.mjs \
+RUN chmod 644 /app/server.mjs /app/supervisor.mjs /app/setup.mjs /app/pairing.mjs /app/options.mjs \
     && chmod 755 /etc /usr /usr/local /usr/local/bin /usr/local/bin/backup-* /usr/local/bin/database \
     /etc/s6-overlay/s6-rc.d/postgres/run /etc/s6-overlay/s6-rc.d/postgres/finish \
     /etc/s6-overlay/s6-rc.d/paperless/run /etc/s6-overlay/s6-rc.d/paperless/finish \

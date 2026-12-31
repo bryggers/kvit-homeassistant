@@ -14,7 +14,7 @@ const source = process.env.APP_DIR || resolve(root, '../kvit/app');
 const database = root + '/kvit/rootfs/usr/local/bin/database';
 
 function copyServer(dir) {
-    for (const file of ['server.mjs', 'supervisor.mjs', 'setup.mjs', 'pairing.mjs']) copyFileSync(root + '/kvit/' + file, dir + '/' + file);
+    for (const file of ['server.mjs', 'supervisor.mjs', 'setup.mjs', 'pairing.mjs', 'options.mjs']) copyFileSync(root + '/kvit/' + file, dir + '/' + file);
 }
 
 function vorbereiten(dir) {
@@ -272,10 +272,14 @@ test('Home Assistant mit PostgreSQL 18', { timeout: 90000 }, async t => {
     });
 
     await t.test('Neustart behält das Konto und leitet den App-Knopf zur HTTPS-Adresse um', async () => {
-        await start({ ...options, origin: 'https://kvit.example.org/' });
+        await start({ ...options, origin: 'https://kvit.example.org/', receipt_provider: 'Eigener Server', receipt_url: 'http://127.0.0.1:11434/v1' });
         assert.equal((await get('/')).headers.get('location'), 'https://kvit.example.org/');
         assert.equal(sql('SELECT count(*) FROM benutzer'), '1');
         assert.deepEqual(readFileSync(dir + '/vapid.json'), keys);
+    });
+
+    await t.test('Der gebaute Server liest nach dem Neustart nur Kassenbons beim eigenen Anbieter', () => {
+        assert.match(log.join(''), /Kvit: Kassenbons liest kompatibel/);
     });
 
     await t.test('Hinter dem HTTPS-Proxy bleibt das Cookie auf HTTPS beschränkt', async () => {

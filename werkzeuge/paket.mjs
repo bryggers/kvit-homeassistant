@@ -6,7 +6,7 @@ const root = resolve(import.meta.dirname, '..');
 const source = process.env.APP_DIR || resolve(root, '../kvit/app');
 const [, , target, version] = process.argv;
 if (!target || !/^\d+\.\d+\.\d+-dev\.[0-9.]+$/.test(version)) {
-    throw new Error('Zielordner und Testversion angeben, z. B. node werkzeuge/paket.mjs /tmp/kvit-local 0.8.6-dev.1');
+    throw new Error('Zielordner und Testversion angeben, z. B. node werkzeuge/paket.mjs /tmp/kvit-local 0.8.7-dev.1');
 }
 
 const dockerfile = readFileSync(root + '/kvit/Dockerfile', 'utf8');
@@ -15,7 +15,7 @@ if (!dockerfile.includes(copy)) throw new Error('Die Quelle für den Kvit-Server
 mkdirSync(target);
 mkdirSync(target + '/kvit');
 for (const name of ['LICENSE', 'README.md', 'repository.yaml', 'kvit/.gitattributes', 'kvit/CHANGELOG.md',
-    'kvit/config.yaml', 'kvit/DOCS.md', 'kvit/icon.png', 'kvit/rootfs', 'kvit/server.mjs', 'kvit/supervisor.mjs', 'kvit/setup.mjs', 'kvit/pairing.mjs', 'kvit/translations']) {
+    'kvit/config.yaml', 'kvit/DOCS.md', 'kvit/icon.png', 'kvit/rootfs', 'kvit/server.mjs', 'kvit/supervisor.mjs', 'kvit/setup.mjs', 'kvit/pairing.mjs', 'kvit/options.mjs', 'kvit/translations']) {
     cpSync(root + '/' + name, target + '/' + name, { recursive: true });
 }
 const dir = target + '/kvit/';

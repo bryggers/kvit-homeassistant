@@ -1,3 +1,4 @@
+import { address, receipts } from './options.mjs';
 import { changedArchive, savedToken, upgrading } from './pairing.mjs';
 import { setupMode, setupServer, title, waiting } from './setup.mjs';
 import { internalUrl, statusFile, webPortFile } from './supervisor.mjs';
@@ -10,18 +11,6 @@ import { generateVAPIDKeys } from 'web-push';
 function stop(message) {
     console.error('Kvit:', message);
     process.exit(1);
-}
-
-function address(value) {
-    let url;
-    try {
-        url = new URL(value);
-    } catch {
-        return null;
-    }
-    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
-        url.port === '0' || url.search || url.hash || /\s/.test(value)) return null;
-    return url;
 }
 
 const tokenFile = '/data/connection/paperless.json';
@@ -108,6 +97,9 @@ async function connection(options) {
 async function start() {
     const options = JSON.parse(readFileSync(0, 'utf8'));
     configure(options);
+    const recognition = receipts(options);
+    Object.assign(process.env, recognition.env);
+    if (recognition.warning) console.warn('Kvit:', recognition.warning);
     const mode = setupMode(process.env.PAPERLESS_URL, !!options.paperless_url,
         !!process.env.KVIT_SETUP && !process.env.PAPERLESS_TOKEN && changedArchive(process.env.PAPERLESS_URL, tokenFile),
         options.read_only !== false);
@@ -143,6 +135,7 @@ async function start() {
     await once(server, 'listening');
     const setup = process.env.KVIT_SETUP && await setupServer({
         url: process.env.PAPERLESS_URL, file: tokenFile, origin: origin?.origin,
+        receiptWarning: recognition.warning,
         upgrade: upgrading(process.env.PAPERLESS_URL, tokenFile), port: webPort,
         state() {
             if (handler) return 'ready';

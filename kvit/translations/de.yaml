@@ -11,3 +11,21 @@ configuration:
   origin:
     name: Feste Adresse von Kvit
     description: Im Heimnetz leer lassen. Bei einem Proxy hier die HTTPS-Adresse eintragen, etwa https://kvit.example.org.
+  receipt_provider:
+    name: Kassenbons automatisch erkennen
+    description: Mit Styr erhält der gewählte Anbieter Bilder möglicher Kassenbons, deren Titel und die Lebensmittelnamen aus Styr. Das gilt auch für persönliche Belege und die letzten sieben Tage. Verwechslungen und Kosten sind möglich. Blende für Adresse und Schlüssel die optionalen Einstellungen ein.
+  receipt_url:
+    name: Adresse für Kassenbons
+    description: Nur für „Eigener Server“. Gib die Adresse der OpenAI-kompatiblen Schnittstelle ein, etwa http://ollama:11434/v1. Nutze HTTP nur im eigenen vertrauenswürdigen Netz.
+  receipt_model:
+    name: Modell für Kassenbons
+    description: Für die Voreinstellung leer lassen. Wähle auf deinem Server ein Modell, das Bilder lesen kann. Beim Wechsel des Anbieters prüfen oder leeren.
+  receipt_server_key:
+    name: API-Schlüssel für den eigenen Server
+    description: Nur wenn dein eigener Server einen Schlüssel verlangt.
+  receipt_claude_key:
+    name: API-Schlüssel für Claude
+    description: Nur für Claude. Du brauchst einen API-Schlüssel von Anthropic.
+  receipt_openai_key:
+    name: API-Schlüssel für OpenAI
+    description: Nur für OpenAI. Du brauchst einen API-Schlüssel von OpenAI.

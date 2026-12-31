@@ -59,6 +59,23 @@ Im vertrauten Heimnetz kannst du dafür auch in Home Assistant **Apps › Paperl
 
 Melde dich in Kvit mit einem persönlichen Konto an, das in Paperless **Superuser** ist. Ein normales Konto kann Belege lesen, aber keine Verbindung zu Styr einrichten. Zeigt Kvit unter **Einstellungen › Gefunden** den Eintrag **Styr**, tippe auf **Verbinden**. Öffne Styr. Steht dort dieselbe Zahl, tippe auf **Erlauben**.
 
+## Kassenbons automatisch erkennen
+
+Die Erkennung ist anfangs aus. Du brauchst [Styr für Home Assistant](https://github.com/sty-re/styr-homeassistant) und einen Anbieter, der Bilder lesen kann. Auch im Modus **Nur lesen** kannst du Einkäufe in Styr einräumen. Paperless bleibt dabei unverändert.
+
+Der Anbieter erhält Bilder möglicher Kassenbons, ihre Titel und die Namen der Lebensmittel aus Styr. Das betrifft auch persönliche Belege und die letzten sieben Tage. Kvit kann einen Beleg verwechseln. Je nach Anbieter können Kosten entstehen. Die Texte anderer Dokumente liest Kvit lokal.
+
+1. [Verbinde Styr](#styr-verbinden). Öffne in Home Assistant **Einstellungen › Apps › Kvit › Konfiguration**.
+2. Wähle unter **Kassenbons automatisch erkennen** den Anbieter. Schalte **Nicht verwendete optionale Konfigurationsoptionen einblenden** ein.
+   - **Eigener Server** hält die Bilder im Haus, wenn du ihn dort betreibst. Trage unter **Adresse für Kassenbons** die vom Gerät erreichbare Adresse einer OpenAI-kompatiblen Chat-Completions-Schnittstelle ein, etwa `http://ollama:11434/v1`. Verwende HTTP nur im vertrauenswürdigen Heimnetz. Trage den Namen des installierten Bildmodells ein, falls er von `qwen3-vl:8b` abweicht. Den eigenen API-Schlüssel brauchst du nur, wenn der Server ihn verlangt.
+   - **Claude** oder **OpenAI** braucht den API-Schlüssel des gewählten Anbieters. Ein Chat-Abo allein genügt nicht. Lass **Modell für Kassenbons** für die Voreinstellung leer. Leere das Feld auch, wenn du den Anbieter wechselst.
+3. Speichere und starte Kvit neu. In Kvit siehst du unter **Einstellungen** neben **Kassenbons** den Anbieter. Steht dort **Aus**, prüfe die Angaben und öffne in Home Assistant die Benutzeroberfläche von Kvit. Sie zeigt dir, welche Angabe fehlt.
+4. Lade den Bon wie gewohnt in Paperless hoch. Warte den nächsten Abgleich ab und öffne den Bon in Kvit. Prüfe unter **Für den Vorrat** Mengen und Zuordnung. Tippe auf **Einräumen**. Was du für diesen Einkauf schon erfasst hast, berücksichtigt Styr. Mit **Einräumen zurücknehmen** machst du die Buchung rückgängig.
+
+Kvit prüft automatisch einseitige Scans ohne Dokumenttyp oder mit einem Belegtyp wie **Kassenbon** oder **Quittung**. Fehlen die Artikel, öffne den Bon und tippe auf **Artikel lesen**. Prüfe vor dem Bestätigen alle Seiten. Hat Paperless dem Bon einen anderen Typ wie **Rechnung** gegeben, ändere ihn dort auf **Kassenbon** und warte den Abgleich ab.
+
+Zum Abschalten wähle **Aus**, speichere und starte Kvit neu. Die Verbindung zu Styr bleibt erhalten. Gespeicherte Schlüssel kannst du in der Konfiguration löschen.
+
 ## HTTPS und Mitteilungen
 
 Der Knopf öffnet Kvit im Heimnetz in einem eigenen Tab. Verwendest du Home Assistant von unterwegs, funktioniert die lokale Adresse dort nur über eine Verbindung ins Heimnetz. **Gib Port 3400 nicht im Router frei.**

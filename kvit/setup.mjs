@@ -115,6 +115,7 @@ function page(res, state, setup) {
         body = form(setup.url, setup.key, setup.upgrade);
         script = submit;
     } else if (setup && state === 'ready') {
+        if (setup.receiptWarning) body += '<p>' + setup.receiptWarning + '</p>';
         const port = setup.port();
         if (setup.origin || port) {
             body += '<a class="open" target="_blank" rel="noreferrer">Kvit öffnen</a>';

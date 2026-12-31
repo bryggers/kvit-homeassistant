@@ -25,11 +25,15 @@ Du kannst Kvit auch vor Paperless starten. Kvit zeigt den Installationslink und 
 
 [Schritt für Schritt von der Einrichtung bis zur ersten Mitteilung](kvit/DOCS.md)
 
+## Kassenbons mit Styr
+
+[Verbinde Styr und richte die Bonerkennung ein](kvit/DOCS.md#styr-verbinden). Dann liest Kvit automatisch die Artikel auf neuen Kassenbons. Du prüfst die Mengen und tippst auf **Einräumen**. Die Erkennung ist anfangs aus. Du entscheidest, wer die Bilder lesen darf.
+
 ## Lokal testen
 
 Der App-Test braucht Node.js 26, PostgreSQL 18 mit Server und Kommandozeilenprogrammen im Suchpfad sowie den gebauten [Kvit-Server](https://github.com/bryggers/kvit) mit seinen Abhängigkeiten. Führe `node --test tests/*.mjs` als normaler Benutzer aus. Standardmäßig liegt der Server unter `../kvit/app`. Mit `APP_DIR` kannst du einen anderen absoluten Pfad angeben. Der Test legt eine eigene Datenbank im temporären Verzeichnis an. Paperless spielt ein lokaler Testserver.
 
-Das Dockerfile nutzt das veröffentlichte Kvit-Image. Für die Dokumentlinks und den Abgleich von Lesefreigaben brauchst du den aktuellen Kvit-Server. Mit `node werkzeuge/paket.mjs /tmp/kvit-local 0.8.6-dev.1` erstellst du nach dem Build ein Testpaket aus dem lokalen Server und den Migrationen. Der Zielordner muss neu sein. Kopiere den Ordner `kvit` aus dem Paket über „Samba share“ nach `local_apps` und wähle im App-Store „Nach Updates suchen“. Eine lokale Testinstallation hat eigene Daten und wird durch die Installation aus dem Repository nicht aktualisiert.
+Das Dockerfile nutzt das veröffentlichte Kvit-Image. Für die Dokumentlinks und den Abgleich von Lesefreigaben brauchst du den aktuellen Kvit-Server. Mit `node werkzeuge/paket.mjs /tmp/kvit-local 0.8.7-dev.1` erstellst du nach dem Build ein Testpaket aus dem lokalen Server und den Migrationen. Der Zielordner muss neu sein. Kopiere den Ordner `kvit` aus dem Paket über „Samba share“ nach `local_apps` und wähle im App-Store „Nach Updates suchen“. Eine lokale Testinstallation hat eigene Daten und wird durch die Installation aus dem Repository nicht aktualisiert.
 
 ## Lizenz
 
