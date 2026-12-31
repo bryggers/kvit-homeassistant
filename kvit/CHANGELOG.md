@@ -1,3 +1,7 @@
+## 0.8.10
+
+Fehlt Styr unter **Einstellungen › Gefunden**, weil es noch startet? Öffne die Einstellungen erneut, sobald beide Apps laufen. Kvit sucht sofort wieder nach Styr. Du musst keine Minute mehr warten.
+
 ## 0.8.9
 
 - Mit Styr liest Kvit Artikel und Mengen direkt aus dem Text von Paperless. Dafür brauchst du keinen KI-Schlüssel.

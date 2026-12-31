@@ -1,5 +1,5 @@
 name: Kvit
-version: "0.8.9"
+version: "0.8.10"
 slug: kvit
 description: Dokumente aus Paperless-ngx durchsehen, Rechnungen und Fristen im Blick behalten
 url: https://github.com/bryggers/kvit-homeassistant

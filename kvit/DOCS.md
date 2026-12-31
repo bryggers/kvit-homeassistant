@@ -59,6 +59,8 @@ Im vertrauten Heimnetz kannst du dafür auch in Home Assistant **Apps › Paperl
 
 Melde dich in Kvit mit einem persönlichen Konto an, das in Paperless **Superuser** ist. Ein normales Konto kann Belege lesen, aber keine Verbindung zu Styr einrichten. Zeigt Kvit unter **Einstellungen › Gefunden** den Eintrag **Styr**, tippe auf **Verbinden**. Öffne Styr. Steht dort dieselbe Zahl, tippe auf **Erlauben**.
 
+Fehlt Styr unter **Gefunden**, öffne die Einstellungen in Kvit erneut, sobald beide Apps laufen.
+
 ## Kassenbons automatisch erkennen
 
 [Verbinde Styr](#styr-verbinden). In der Voreinstellung **Paperless** liest Kvit den von Paperless erkannten Text lokal und ohne KI. Beim Update bleibt deine bisherige Auswahl erhalten, auch **Aus**.
