@@ -9,12 +9,16 @@ Kvit zeigt Dokumente, offene Rechnungen und Fristen aus Paperless-ngx. Du brauch
 1. Lege in Paperless unter **Benutzer & Gruppen** ein eigenes Konto für Kvit an. Es braucht Zugriff auf alle Dokumente, auch die mit Eigentümer. Am einfachsten geht das mit **Superuser**.
 2. Melde dich mit diesem Konto in Paperless an. Öffne oben rechts **Mein Profil** und kopiere den **API-Authentifizierungstoken**. Ist das Feld leer, erzeugt ihn der runde Pfeil daneben. Wer den Token hat, darf alles, was dieses Konto darf.
 3. Öffne in Home Assistant **Einstellungen › Apps › Kvit › Konfiguration**. Trage die Adresse von Paperless ein, etwa `https://papier.example.org`, und füge den Token ein. Nimm eine Adresse, die Home Assistant erreicht. Bei `localhost` würde Kvit sich selbst fragen.
-4. Lass **Nur lesen** zum Ausprobieren an. Speichere, schalte **Beim Booten starten** ein und tippe auf **Starten**.
-5. Tippe auf **Weboberfläche öffnen**. Melde dich mit deinem persönlichen Paperless-Konto an. Öffne die **Ablage** und prüfe, ob du deine Belege siehst.
+4. Lass **Nur lesen** zum Ausprobieren an. Tippe auf **Speichern** und wechsle zu **Info**. Lass **Beim Systemstart starten** an und tippe auf **Starten**.
+5. Tippe auf **Benutzeroberfläche öffnen**. Melde dich mit deinem persönlichen Paperless-Konto an. Öffne die **Ablage** und prüfe, ob du deine Belege siehst.
 
 Mit **Nur lesen** kannst du Belege in Kvit abhaken. Paperless bleibt unverändert. Soll Kvit künftig auch dort Daten ändern, schalte **Nur lesen** in Home Assistant aus, speichere und starte die App neu. Frühere Änderungen trägt Kvit nicht nach.
 
 Wenn der Token abläuft oder sich die Adresse ändert, aktualisiere beides in der Konfiguration und starte Kvit neu. Bleib beim selben Archiv. Für ein anderes Archiv brauchst du eine eigene Installation.
+
+## Styr verbinden
+
+Melde dich in Kvit mit einem persönlichen Konto an, das in Paperless **Superuser** ist. Ein normales Konto kann Belege lesen, aber keine Verbindung zu Styr einrichten. Zeigt Kvit unter **Einstellungen › Gefunden** den Eintrag **Styr**, tippe auf **Verbinden**. Öffne Styr. Steht dort dieselbe Zahl, tippe auf **Erlauben**.
 
 ## HTTPS und Mitteilungen
 
@@ -38,7 +42,7 @@ Für Mitteilungen braucht dein Handy eine eigene HTTPS-Adresse für Kvit. Die HT
 
 Wähle unter **Einstellungen › System › Sicherungen** die App **Kvit** mit aus. Die Sicherung enthält die Einstellungen, die Datenbank und die Schlüssel für Mitteilungen. Sichere Paperless samt Originaldokumenten getrennt. Bewahre die Sicherung verschlüsselt auf und lege den Notfallschlüssel getrennt ab.
 
-Stelle die App über dieselbe Seite wieder her und starte sie. Bei einer Sicherung im laufenden Betrieb lädt Kvit zuerst die Datenbank aus der Sicherung. Das kann einige Minuten dauern. Melde dich danach neu an. Prüfe bei einer neuen Adresse auch die Mitteilungen.
+Stelle die App über dieselbe Seite wieder her. Wenn sie danach noch gestoppt ist, tippe unter **Info** auf **Starten**. Bei einer Sicherung im laufenden Betrieb lädt Kvit zuerst die Datenbank aus der Sicherung. Das kann einige Minuten dauern. Melde dich danach neu an. Prüfe bei einer neuen Adresse auch die Mitteilungen.
 
 ## Wenn etwas nicht klappt
 

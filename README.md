@@ -2,11 +2,14 @@
 
 [Kvit](https://github.com/bryggers/kvit) erinnert dich an offene Rechnungen und Fristen in Paperless-ngx. Du brauchst Home Assistant OS und ein laufendes Paperless-ngx ab 3.1.
 
-[![Kvit in Home Assistant installieren](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=8a37b347_kvit&repository_url=https%3A%2F%2Fgithub.com%2Fbryggers%2Fkvit-homeassistant)
+So installierst du das lokale Testpaket:
 
-Öffne alternativ **Einstellungen › Apps › App-Store**. Wähle im Menü **Repositorys**, füge `https://github.com/bryggers/kvit-homeassistant` hinzu und installiere **Kvit**. Home Assistant baut die App auf deinem Gerät. Das kann einige Minuten dauern.
+1. Öffne **Einstellungen › Apps › App installieren**. Installiere **Samba share**, falls die App fehlt. Lege unter **Konfiguration** ein eigenes Passwort fest. Für diesen Schritt genügt unter **Enabled Shares** die Freigabe `local_apps`. Speichere und tippe unter **Info** auf **Starten**.
+2. Öffne am Computer im Heimnetz die Freigabe. Unter Windows gib im Explorer `\\homeassistant.local\local_apps` ein. Auf dem Mac wähle im Finder **Gehe zu › Mit Server verbinden** und gib `smb://homeassistant.local/local_apps` ein. Falls der Name nicht funktioniert, ersetze `homeassistant.local` durch die IP-Adresse von Home Assistant. Melde dich mit den Zugangsdaten von Samba share an.
+3. Entpacke das Testpaket. Kopiere den Ordner `kvit` in die Freigabe. Die Datei `config.yaml` liegt direkt in diesem Ordner. Wenn du Samba share nur dafür brauchst, kannst du die App jetzt stoppen.
+4. Öffne wieder **Einstellungen › Apps › App installieren**. Wähle im Menü **Nach Updates suchen**. Tippe unter **Local apps** auf **Kvit**, dann auf **Installieren**. Home Assistant baut die App auf deinem Gerät. Das kann einige Minuten dauern.
 
-Trage vor dem Start unter **Konfiguration** die Adresse von Paperless und den API-Token ein. Lass **Nur lesen** zunächst an. Starte Kvit, tippe auf **Weboberfläche öffnen** und melde dich mit deinem Paperless-Konto an.
+Trage unter **Konfiguration** die Adresse von Paperless und den API-Token ein. Lass **Nur lesen** zunächst an. Tippe auf **Speichern**, dann auf **Info › Starten**. Wähle **Benutzeroberfläche öffnen** und melde dich mit deinem Paperless-Konto an.
 
 [Schritt für Schritt von der Einrichtung bis zur ersten Mitteilung](kvit/DOCS.md)
 
