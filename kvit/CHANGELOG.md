@@ -1,3 +1,9 @@
+## 0.8.9
+
+- Mit Styr liest Kvit Artikel und Mengen direkt aus dem Text von Paperless. Dafür brauchst du keinen KI-Schlüssel.
+- Bei einem bezahlten Bon zeigt Kvit den geprüften Endbetrag auch ohne KI an. Fehlende Beträge ergänzt Kvit beim nächsten Abgleich. Der Vorrat bleibt dabei unverändert.
+- Wähle in Home Assistant unter **Konfiguration › Kassenbons automatisch erkennen** die Option **Paperless**. Bei neuen Installationen ist sie voreingestellt. Beim Update bleibt auch **Aus** erhalten.
+
 ## 0.8.8
 
 - Mit Styr liest Kvit Kassenbons aus dem Text von Paperless. Dafür brauchst du keinen KI-Schlüssel.
