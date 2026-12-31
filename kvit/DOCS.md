@@ -6,11 +6,12 @@ Kvit zeigt Dokumente, offene Rechnungen und Fristen aus Paperless-ngx. Du brauch
 
 ## Paperless verbinden
 
-1. Lege in Paperless unter **Benutzer & Gruppen** ein eigenes Konto für Kvit an. Es braucht Zugriff auf alle Dokumente, auch die mit Eigentümer. Am einfachsten geht das mit **Superuser**.
-2. Melde dich mit diesem Konto in Paperless an. Öffne oben rechts **Mein Profil** und kopiere den **API-Authentifizierungstoken**. Ist das Feld leer, erzeugt ihn der runde Pfeil daneben. Wer den Token hat, darf alles, was dieses Konto darf.
-3. Öffne in Home Assistant **Einstellungen › Apps › Kvit › Konfiguration**. Trage die Adresse von Paperless ein, etwa `https://papier.example.org`, und füge den Token ein. Nimm eine Adresse, die Home Assistant erreicht. Bei `localhost` würde Kvit sich selbst fragen.
-4. Lass **Nur lesen** zum Ausprobieren an. Tippe auf **Speichern** und wechsle zu **Info**. Lass **Beim Systemstart starten** an und tippe auf **Starten**.
-5. Tippe auf **Benutzeroberfläche öffnen**. Melde dich mit deinem persönlichen Paperless-Konto an. Öffne die **Ablage** und prüfe, ob du deine Belege siehst.
+1. Öffne in Paperless **Benutzer & Gruppen › Benutzer hinzufügen**. Richte ein eigenes Konto für Kvit ein. Mit **Superuser** kann Kvit auch Dokumente mit Eigentümer lesen. Verwende dieses Konto nur für die Verbindung.
+2. Melde dich mit diesem Konto in Paperless an. Öffne oben rechts **Benutzermenü › Mein Profil**. Ist **API-Authentifizierungstoken** leer, tippe auf den runden Pfeil daneben und bestätige mit **Ja**. Kopiere den Token. Wer ihn hat, darf alles, was dieses Konto darf. Erzeuge für einen vorhandenen Token nur dann einen neuen, wenn der alte ungültig werden soll.
+3. Prüfe dein persönliches Konto. Öffne in Paperless **Benutzer & Gruppen** und wähle deinen Benutzernamen. Unter **Berechtigungen** brauchst du in der Spalte **Anzeigen** einen Haken bei **Document** und bei **UISettings**. Die Rechte können auch aus einer Gruppe kommen. Für diese Anmeldung brauchst du keine Adminrechte.
+4. Öffne in Home Assistant **Einstellungen › Apps › Kvit › Konfiguration**. Trage die Adresse von Paperless ein, etwa `https://papier.example.org`, und füge den Token ein. Nimm eine Adresse, die Home Assistant erreicht. Bei `localhost` würde Kvit sich selbst fragen.
+5. Lass **Nur lesen** zum Ausprobieren an. Tippe auf **Speichern** und wechsle zu **Info**. Lass **Beim Systemstart starten** an und tippe auf **Starten**.
+6. Tippe auf **Benutzeroberfläche öffnen** und melde dich mit deinem persönlichen Paperless-Konto an. Unter **Ablage** findest du auch ältere Belege. Unter **Neu** erscheinen beim ersten Start nur Dokumente mit einem **Posteingangs-Tag** aus Paperless.
 
 Mit **Nur lesen** kannst du Belege in Kvit abhaken. Paperless bleibt unverändert. Soll Kvit künftig auch dort Daten ändern, schalte **Nur lesen** in Home Assistant aus, speichere und starte die App neu. Frühere Änderungen trägt Kvit nicht nach.
 

@@ -9,6 +9,8 @@ So installierst du das lokale Testpaket:
 3. Entpacke das Testpaket. Kopiere den Ordner `kvit` in die Freigabe. Die Datei `config.yaml` liegt direkt in diesem Ordner. Wenn du Samba share nur dafür brauchst, kannst du die App jetzt stoppen.
 4. Öffne wieder **Einstellungen › Apps › App installieren**. Wähle im Menü **Nach Updates suchen**. Tippe unter **Local apps** auf **Kvit**, dann auf **Installieren**. Home Assistant baut die App auf deinem Gerät. Das kann einige Minuten dauern.
 
+Für die Verbindung brauchst du einen API-Token aus dem Profil eines eigenen Paperless-Kontos für Kvit. Für deine persönliche Anmeldung genügen unter **Benutzer & Gruppen** die Rechte **Anzeigen** bei **Document** und **UISettings**.
+
 Trage unter **Konfiguration** die Adresse von Paperless und den API-Token ein. Lass **Nur lesen** zunächst an. Tippe auf **Speichern**, dann auf **Info › Starten**. Wähle **Benutzeroberfläche öffnen** und melde dich mit deinem Paperless-Konto an.
 
 [Schritt für Schritt von der Einrichtung bis zur ersten Mitteilung](kvit/DOCS.md)

@@ -1,5 +1,6 @@
 ## Unveröffentlicht
 
+- Die Anleitung zeigt, wie du den Token anlegst und welche zwei Leserechte dein persönliches Paperless-Konto braucht.
 - Kvit startet nach dem Zurückspielen einer Sicherung in Home Assistant OS wieder. Datenbank und Schlüssel bleiben privat.
 - Kvit startet auch mit einem privaten Datenordner. Die App gibt ihre interne Adresse beim Verbinden an.
 
