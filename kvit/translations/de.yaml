@@ -1,0 +1,13 @@
+configuration:
+  paperless_url:
+    name: Adresse von Paperless
+    description: Zum Beispiel https://papier.example.org. Nimm die Adresse, unter der Paperless im Heimnetz erreichbar ist.
+  paperless_token:
+    name: API-Token von Paperless
+    description: In Paperless unter „Mein Profil“. Nimm ein eigenes Konto für Kvit mit Zugriff auf alle Dokumente.
+  read_only:
+    name: Nur lesen
+    description: Solange das eingeschaltet ist, ändert Kvit in Paperless nichts.
+  origin:
+    name: Feste Adresse von Kvit
+    description: Im Heimnetz leer lassen. Bei einem Proxy hier die HTTPS-Adresse eintragen, etwa https://kvit.example.org.

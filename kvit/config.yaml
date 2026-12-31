@@ -1,0 +1,28 @@
+name: Kvit
+version: "0.8.5"
+slug: kvit
+description: Dokumente aus Paperless-ngx durchsehen, Rechnungen und Fristen im Blick behalten
+url: https://github.com/bryggers/kvit-homeassistant
+arch:
+  - aarch64
+  - amd64
+init: false
+timeout: 60
+ports:
+  3000/tcp: 3400
+ports_description:
+  3000/tcp: Weboberfläche im Heimnetz
+webui: "http://[HOST]:[PORT:3000]"
+backup_pre: /usr/local/bin/backup-pre
+backup_post: /usr/local/bin/backup-post
+backup_exclude:
+  - database/local
+options:
+  paperless_url: null
+  paperless_token: null
+  read_only: true
+schema:
+  paperless_url: url
+  paperless_token: password
+  read_only: bool
+  origin: url?
