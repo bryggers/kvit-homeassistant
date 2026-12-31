@@ -6,7 +6,7 @@ ARG BUILD_ARCH
 ARG BUILD_VERSION=0.8.5
 
 RUN apk add --no-cache icu-data-full nodejs-current postgresql18 postgresql18-client su-exec tzdata \
-    && addgroup -g 1001 kvit && adduser -D -u 1001 -G kvit kvit
+    && addgroup -S appdata && addgroup -g 1001 kvit && adduser -D -u 1001 -G kvit kvit
 
 WORKDIR /app
 COPY --from=upstream /app/ /app/
