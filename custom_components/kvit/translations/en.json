@@ -22,7 +22,7 @@
       },
       "reauth_confirm": {
         "title": "Replace Kvit key",
-        "description": "Create a new key at {url} under Settings › Home Assistant.",
+        "description": "Create a new key at {url} under Settings › Connections › Home Assistant.",
         "data": {
           "api_key": "Kvit key"
         }
@@ -38,15 +38,15 @@
     },
     "error": {
       "cannot_connect": "Check the Kvit address and the connection to Paperless.",
-      "invalid_auth": "Kvit rejected the key. Create a key in Kvit under Settings › Home Assistant.",
+      "invalid_auth": "Kvit rejected the key. Create a key in Kvit under Settings › Connections › Home Assistant.",
       "invalid_url": "Enter the base address using HTTP or HTTPS, without a path or login details.",
       "invalid_response": "Check the address and update Kvit to a version with Home Assistant support.",
       "waiting": "Kvit is waiting for Paperless to sync. Try again in a minute.",
       "pair_pending": "Approval is still pending. Allow the connection in Kvit, then continue here.",
       "pair_expired": "This request expired, was denied or has already been used. Request a new number.",
-      "pair_denied": "Kvit cannot issue a key. Check that you are a Paperless superuser. If you already granted access, revoke it in Kvit under Settings › Home Assistant before requesting a new key.",
+      "pair_denied": "Kvit cannot issue a key. Check that you are a Paperless superuser. If you already granted access, revoke it in Kvit under Settings › Connections › Home Assistant before requesting a new key.",
       "pair_rate_limit": "Too many requests. Wait a moment and try again.",
-      "pair_unsupported": "Kvit does not support approval at this address. Check the address or enter a key from Settings › Home Assistant in Kvit.",
+      "pair_unsupported": "Kvit does not support approval at this address. Check the address or enter a key from Settings › Connections › Home Assistant in Kvit.",
       "pair_invalid": "Kvit sent an invalid response. Check the address and your Kvit version.",
       "redirected": "This address redirects elsewhere. Enter the direct Kvit address."
     },
@@ -89,7 +89,7 @@
   },
   "exceptions": {
     "invalid_auth": {
-      "message": "Kvit rejected the key. Create a key in Kvit under Settings › Home Assistant."
+      "message": "Kvit rejected the key. Create a key in Kvit under Settings › Connections › Home Assistant."
     },
     "unavailable": {
       "message": "Check the Kvit address and the connection to Paperless."
