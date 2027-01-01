@@ -1,3 +1,8 @@
+## 0.9.0
+
+- Mit der [Kvit-Integration](https://github.com/bryggers/kvit-homeassistant#integration) siehst du gemeinsame offene Rechnungen, Antworten und Fristen als Sensoren und Kalender in Home Assistant.
+- Erstelle in Kvit unter **Einstellungen › Verbindungen › Home Assistant** einen Schlüssel. Persönliche und vertrauliche Belege bleiben außen vor. Summen je Währung teilst du nur auf Wunsch.
+
 ## 0.8.10
 
 Fehlt Styr unter **Einstellungen › Gefunden**, weil es noch startet? Öffne die Einstellungen erneut, sobald beide Apps laufen. Kvit sucht sofort wieder nach Styr. Du musst keine Minute mehr warten.
