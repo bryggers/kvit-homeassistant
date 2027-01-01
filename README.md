@@ -4,7 +4,7 @@
 
 ## Integration
 
-Du brauchst Home Assistant ab 2026.12 und Kvit ab 0.9.0. Nur Paperless-Superuser können die Verbindung erlauben. Läuft Kvit schon in Docker, kannst du die Installation der App überspringen.
+Du brauchst Home Assistant ab 2026.12 und Kvit ab 0.9.0. Für die Kopplung per Bestätigung brauchst du Kvit ab 0.9.1. Nur Paperless-Superuser können die Verbindung erlauben. Läuft Kvit schon in Docker, kannst du die Installation der App überspringen.
 
 <!-- ha-marketplace:exclude-start -->
 ### Installation

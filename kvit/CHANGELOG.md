@@ -1,3 +1,7 @@
+## 0.9.1
+
+- Wenn Kvit in Docker läuft, kannst du die Integration ohne Kopieren eines Schlüssels einrichten. Gib die Adresse von Kvit ein und lass das Schlüsselfeld leer. Vergleiche die sechsstellige Zahl in beiden Apps und bestätige den Zugriff innerhalb von fünf Minuten. Nur Paperless-Superuser können den Zugriff erlauben. Summen sind anfangs ausgeschaltet.
+
 ## 0.9.0
 
 - Mit der [Kvit-Integration](https://github.com/bryggers/kvit-homeassistant#integration) siehst du gemeinsame offene Rechnungen, Antworten und Fristen als Sensoren und Kalender in Home Assistant.
