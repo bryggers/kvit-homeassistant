@@ -4,7 +4,7 @@
 
 ## Integration
 
-Du brauchst Home Assistant ab 2026.12 und Kvit ab 0.9.0 mit **Einstellungen › Verbindungen › Home Assistant**. Läuft Kvit schon in Docker, kannst du die Installation der App überspringen.
+Du brauchst Home Assistant ab 2026.12 und Kvit ab 0.9.0. Nur Paperless-Superuser können die Verbindung erlauben. Läuft Kvit schon in Docker, kannst du die Installation der App überspringen.
 
 <!-- ha-marketplace:exclude-start -->
 ### Installation
@@ -16,9 +16,14 @@ Von Hand geht es auch. Kopiere den Ordner [custom_components/kvit](custom_compon
 <!-- ha-marketplace:exclude-end -->
 ### Kvit verbinden
 
-1. Melde dich in Kvit mit einem Konto an, das in Paperless Superuser ist. Öffne **Einstellungen › Verbindungen › Home Assistant** und tippe auf **Schlüssel erstellen**. Kvit zeigt ihn nur einmal.
-2. Öffne in Home Assistant **Einstellungen › Geräte & Dienste › Integration hinzufügen › Kvit**.
-3. Gib die Kvit-Adresse und den Schlüssel ein. Verwende die direkte Adresse ohne Pfad, zum Beispiel `https://kvit.example.org`. Die App erreichst du im Heimnetz normalerweise unter der Adresse deines Home-Assistant-Geräts auf Port 3400. Verwende HTTP nur in einem vertrauenswürdigen Netz. Über HTTP gehen Schlüssel und Daten unverschlüsselt durchs Netz.
+1. Öffne in Home Assistant **Einstellungen › Geräte & Dienste › Integration hinzufügen › Kvit**.
+2. Gib die direkte Kvit-Adresse ohne Pfad ein, zum Beispiel `https://kvit.example.org`. Lass das Schlüsselfeld leer und tippe auf **Weiter**.
+3. Öffne den Link zu Kvit und melde dich als Paperless-Superuser an. Vergleiche die sechsstellige Zahl mit der in Home Assistant. Sie gilt fünf Minuten. Tippe nur bei gleicher Zahl auf **Erlauben**.
+4. Tippe in Home Assistant auf **Weiter**. Wartet Kvit noch auf den Abgleich mit Paperless, lass den Dialog offen und tippe nach einer Minute erneut auf **Weiter**.
+
+Die App erreichst du im Heimnetz normalerweise unter der Adresse deines Home-Assistant-Geräts auf Port 3400. Verwende HTTP nur in einem vertrauenswürdigen Netz. Über HTTP gehen Schlüssel und Daten unverschlüsselt durchs Netz.
+
+Hast du schon einen Kvit-Schlüssel, gib ihn in Schritt 2 mit der Adresse ein. Dann entfällt die Bestätigung. Bei älteren Kvit-Versionen ohne Bestätigung erstelle den Schlüssel in Kvit unter **Einstellungen › Home Assistant**. Kvit zeigt ihn nur einmal.
 
 ### Sensoren und Kalender
 
@@ -38,6 +43,7 @@ Der Kalender **Fristen** zeigt pro Tag einen ganztägigen Termin mit der Anzahl 
 
 ### Wenn die Verbindung ausfällt
 
+- Kann Kvit keinen Schlüssel ausstellen, prüfe, ob du in Paperless Superuser bist. Besteht schon eine Freigabe, widerrufe sie in Kvit unter **Einstellungen › Home Assistant**, bevor du eine neue anforderst. Die bisherige Verbindung verliert dadurch den Zugriff.
 - Sind die Sensoren nicht verfügbar, prüfe die Kvit-Adresse und den Abgleich mit Paperless. Ist der letzte erfolgreiche Abgleich fünf Minuten alt oder meldet Paperless einen Fehler, liefert Kvit keine Werte.
 - Für einen neuen Schlüssel tippe in Kvit auf **Schlüssel widerrufen** und erstelle einen neuen. Home Assistant fordert dich beim nächsten Abruf auf, ihn einzugeben. Die Entitäten bleiben erhalten.
 - Zieht derselbe Kvit-Server um, wähle in Home Assistant bei der Integration **Neu konfigurieren**. Gib die neue Adresse und den Schlüssel ein. Für einen anderen Haushalt füge eine weitere Integration hinzu.

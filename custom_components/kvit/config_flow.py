@@ -1,17 +1,17 @@
 """Set up a Kvit server, change its address or replace a revoked key."""
 
 from collections.abc import Mapping
-import re
 from typing import Any
 
 import probatio as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_API_KEY, CONF_URL
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 
 from .api import (
+    KEY_PATTERN,
     InvalidKeyError,
     InvalidResponseError,
     KvitError,
@@ -20,6 +20,7 @@ from .api import (
     base_url,
 )
 from .const import DOMAIN
+from .pairing import Pairing, PairingError
 
 KEY = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 ADDRESS = TextSelector(TextSelectorConfig(type=TextSelectorType.URL))
@@ -30,9 +31,52 @@ class KvitConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
 
+    _pairing: Pairing
+    _approved: tuple[str, str]
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Set up a new household."""
+        """Set up a new household by confirmation or with an existing key."""
         return await self._form("user", user_input)
+
+    async def _start_pairing(self, url: str) -> ConfigFlowResult:
+        self._async_abort_entries_match({CONF_URL: url})
+        try:
+            self._pairing = await Pairing.async_start(async_get_clientsession(self.hass), url)
+        except PairingError as err:
+            return self._show_form("user", url, {"base": str(err)})
+        return await self.async_step_pair()
+
+    async def async_step_pair(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Wait for a Paperless superuser to approve the number in Kvit."""
+        pairing = self._pairing
+        errors = {}
+        if user_input is not None:
+            self._async_abort_entries_match({CONF_URL: pairing.url})
+            try:
+                key = await pairing.async_redeem(async_get_clientsession(self.hass))
+            except PairingError as err:
+                errors["base"] = str(err)
+                if str(err) not in ("pair_pending", "pair_rate_limit", "cannot_connect"):
+                    del self._pairing
+                    return self._show_form("user", pairing.url, errors)
+            else:
+                del self._pairing
+                self._approved = (pairing.url, key)
+                return await self.async_step_verify()
+
+        return self.async_show_form(
+            step_id="pair",
+            errors=errors,
+            description_placeholders={
+                "user_code": pairing.user_code,
+                "url": f"{pairing.url}/home-assistant?code={pairing.user_code}",
+            },
+        )
+
+    async def async_step_verify(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Retry the summary with the approved key. The code can only be redeemed once."""
+        url, key = self._approved
+        return await self._connect("verify", url, key)
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
@@ -60,41 +104,59 @@ class KvitConfigFlow(ConfigFlow, domain=DOMAIN):
             else None
         )
         address = entry.data[CONF_URL] if entry else ""
-        errors = {}
-        if values is not None:
-            if not reauth:
-                address = values[CONF_URL]
-            url = base_url(address)
-            key = values[CONF_API_KEY].strip()
-            if not url:
-                errors[CONF_URL] = "invalid_url"
-            elif not re.fullmatch(r"kvit_ha_[a-zA-Z0-9_-]{43}", key):
-                errors[CONF_API_KEY] = "invalid_auth"
-            else:
-                try:
-                    summary = await async_summary(async_get_clientsession(self.hass), url, key)
-                except InvalidKeyError:
-                    errors["base"] = "invalid_auth"
-                except NoDataError:
-                    errors["base"] = "waiting"
-                except InvalidResponseError:
-                    errors["base"] = "invalid_response"
-                except KvitError:
-                    errors["base"] = "cannot_connect"
-                else:
-                    await self.async_set_unique_id(summary.instance_id)
-                    data = {CONF_URL: url, CONF_API_KEY: key}
-                    if entry:
-                        self._abort_if_unique_id_mismatch(reason="wrong_instance")
-                        return self.async_update_reload_and_abort(entry, data_updates=data)
-                    self._abort_if_unique_id_configured()
-                    return self.async_create_entry(title="Kvit", data=data)
-        fields = {} if reauth else {vol.Required(CONF_URL): ADDRESS}
-        fields[vol.Required(CONF_API_KEY)] = KEY
+        if values is None:
+            return self._show_form(step, address, {})
+        url = base_url(address if reauth else values[CONF_URL])
+        if not url:
+            return self._show_form(step, "", {CONF_URL: "invalid_url"})
+        key = values.get(CONF_API_KEY, "").strip()
+        if step == "user" and not key:
+            return await self._start_pairing(url)
+        if not KEY_PATTERN.fullmatch(key):
+            return self._show_form(step, url, {CONF_API_KEY: "invalid_auth"})
+        return await self._connect(step, url, key, entry)
+
+    async def _connect(
+        self, step: str, url: str, key: str, entry: ConfigEntry | None = None
+    ) -> ConfigFlowResult:
+        """Check the key and household before storing credentials."""
+        try:
+            summary = await async_summary(async_get_clientsession(self.hass), url, key)
+        except InvalidKeyError:
+            if step == "verify":
+                del self._approved
+                step = "user"
+            error = "invalid_auth"
+        except NoDataError:
+            error = "waiting"
+        except InvalidResponseError:
+            error = "invalid_response"
+        except KvitError:
+            error = "cannot_connect"
+        else:
+            await self.async_set_unique_id(summary.instance_id)
+            data = {CONF_URL: url, CONF_API_KEY: key}
+            if entry:
+                self._abort_if_unique_id_mismatch(reason="wrong_instance")
+                return self.async_update_reload_and_abort(entry, data_updates=data)
+            self._abort_if_unique_id_configured()
+            return self.async_create_entry(title="Kvit", data=data)
+        if step == "verify":
+            return self.async_show_form(step_id=step, errors={"base": error})
+        return self._show_form(step, url, {"base": error})
+
+    def _show_form(self, step: str, address: str, errors: dict[str, str]) -> ConfigFlowResult:
+        """Only suggest the validated address, never the key."""
+        reauth = step == "reauth_confirm"
+        fields: dict[vol.Marker, TextSelector] = {}
+        if not reauth:
+            fields[vol.Required(CONF_URL)] = ADDRESS
+        key_field = vol.Optional if step == "user" else vol.Required
+        fields[key_field(CONF_API_KEY)] = KEY
         return self.async_show_form(
             step_id=step,
             data_schema=self.add_suggested_values_to_schema(
-                vol.Schema(fields), {CONF_URL: address} if not reauth else {}
+                vol.Schema(fields), {CONF_URL: address} if address and not reauth else {}
             ),
             errors=errors,
             description_placeholders={"url": address}

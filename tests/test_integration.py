@@ -7,6 +7,7 @@ from typing import Any
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 import pytest
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.kvit.api import InvalidResponseError, base_url, parse_summary
 from custom_components.kvit.const import DOMAIN
@@ -21,6 +22,8 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 KEY = "kvit_ha_" + "a" * 43
+DEVICE_CODE = "ab" * 32
+START = {"device_code": DEVICE_CODE, "user_code": "012345", "expires_in": 300}
 INSTANCE = "99999999-2222-4444-8111-111111111111"
 SUMMARY: dict[str, Any] = {
     "app": "kvit",
@@ -40,6 +43,18 @@ class Server:
 
     def __init__(self) -> None:
         self.summary = dict(SUMMARY)
+        self.posts: list[dict[str, Any]] = []
+        self.pair_status = 200
+        self.pair_response: object = START
+
+    async def pair(self, request: web.Request) -> web.Response:
+        assert "Authorization" not in request.headers
+        self.posts.append(await request.json())
+        if self.pair_status == 307:
+            raise web.HTTPTemporaryRedirect("/other")
+        if self.pair_status == 204:
+            return web.Response(text="not json")
+        return web.json_response(self.pair_response, status=self.pair_status)
 
     @property
     def fields(self) -> dict[str, str]:
@@ -64,7 +79,8 @@ async def server(socket_enabled: None) -> AsyncIterator[Server]:
     kvit = Server()
     app = web.Application()
     app.router.add_get("/api/v1/homeassistant", kvit.get)
-    app.router.add_get("/other", kvit.other)
+    app.router.add_post("/api/v1/home-assistant", kvit.pair)
+    app.router.add_route("*", "/other", kvit.other)
     async with TestServer(app) as http:
         kvit.url = str(http.make_url("")).rstrip("/")
         yield kvit
@@ -176,6 +192,9 @@ async def test_revoked_key_and_reauth(hass: HomeAssistant, server: Server) -> No
     await refresh(hass, entry)
     (flow,) = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
     assert flow["step_id"] == "reauth_confirm"
+    retry = await hass.config_entries.flow.async_configure(flow["flow_id"], {CONF_API_KEY: " "})
+    assert retry["errors"] == {CONF_API_KEY: "invalid_auth"}
+    assert not server.posts
     result = await hass.config_entries.flow.async_configure(
         flow["flow_id"], {CONF_API_KEY: server.key}
     )
@@ -225,6 +244,7 @@ async def test_setup_errors(hass: HomeAssistant, server: Server, status: int, er
         "ftp://kvit",
         "https://kvit:99999",
         "http://k vit.local",
+        "https://kvit.local)",
     ],
 )
 def test_bad_address(value: str) -> None:
@@ -282,7 +302,176 @@ async def test_reconfigure_and_calendar_in_german(hass: HomeAssistant, server: S
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id}
     )
+    retry = await hass.config_entries.flow.async_configure(
+        result["flow_id"], server.fields | {CONF_API_KEY: " "}
+    )
+    assert retry["errors"] == {CONF_API_KEY: "invalid_auth"}
+    assert not server.posts
     result = await hass.config_entries.flow.async_configure(result["flow_id"], server.fields)
     assert result["reason"] == "reconfigure_successful"
     await hass.async_block_till_done()
     assert state(hass, "bills") == "3"
+
+
+async def start_pairing(hass: HomeAssistant, server: Server) -> dict[str, Any]:
+    flows = hass.config_entries.flow
+    form = await flows.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    return dict(await flows.async_configure(form["flow_id"], {CONF_URL: server.url + "/"}))
+
+
+@pytest.mark.parametrize(
+    ("status", "error"), [(202, "pair_pending"), (429, "pair_rate_limit"), (500, "cannot_connect")]
+)
+async def test_pairing(
+    hass: HomeAssistant, server: Server, status: int, error: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    form = await start_pairing(hass, server)
+    assert server.posts == [{"action": "start", "app": "kvit"}]
+    assert form["step_id"] == "pair"
+    assert form["description_placeholders"] == {
+        "user_code": "012345",
+        "url": f"{server.url}/home-assistant?code=012345",
+    }
+    assert DEVICE_CODE not in str(form)
+    server.pair_status = status
+    flows = hass.config_entries.flow
+    pending = await flows.async_configure(form["flow_id"], {})
+    assert pending["step_id"] == "pair"
+    assert pending["errors"] == {"base": error}
+    assert pending["description_placeholders"] == form["description_placeholders"]
+    assert DEVICE_CODE not in str(pending)
+
+    server.pair_status = 200
+    server.pair_response = {"api_key": KEY}
+    result = await flows.async_configure(form["flow_id"], {})
+    assert server.posts[1:] == [{"action": "redeem", "app": "kvit", "device_code": DEVICE_CODE}] * 2
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == INSTANCE
+    assert result["data"] == server.fields
+    await hass.async_block_till_done()
+    assert state(hass, "bills") == "3"
+    assert (
+        len(er.async_entries_for_config_entry(er.async_get(hass), result["result"].entry_id)) == 6
+    )
+    assert DEVICE_CODE not in caplog.text
+    assert KEY not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("status", "error"), [(503, "waiting"), (500, "invalid_response"), (204, "cannot_connect")]
+)
+async def test_retry_approved_key(
+    hass: HomeAssistant, server: Server, status: int, error: str
+) -> None:
+    form = await start_pairing(hass, server)
+    server.pair_response = {"api_key": KEY}
+    server.status = status
+    flows = hass.config_entries.flow
+    retry = await flows.async_configure(form["flow_id"], {})
+    assert retry["step_id"] == "verify"
+    assert retry["errors"] == {"base": error}
+    assert DEVICE_CODE not in str(retry)
+    assert KEY not in str(retry)
+    assert not hass.config_entries.async_entries(DOMAIN)
+
+    server.pair_status = 410
+    server.status = 200
+    result = await flows.async_configure(form["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == server.fields
+    assert len(server.posts) == 2
+
+
+@pytest.mark.parametrize(
+    ("status", "response", "error"),
+    [
+        (307, START, "redirected"),
+        (404, START, "pair_unsupported"),
+        (429, START, "pair_rate_limit"),
+        (204, START, "pair_invalid"),
+        (200, [], "pair_invalid"),
+        (200, START | {"device_code": "A" * 64}, "pair_invalid"),
+        (200, START | {"user_code": 123456}, "pair_invalid"),
+        (200, START | {"user_code": "12345)"}, "pair_invalid"),
+        (200, START | {"expires_in": 299}, "pair_invalid"),
+    ],
+)
+async def test_start_error_and_manual_fallback(
+    hass: HomeAssistant, server: Server, status: int, response: object, error: str
+) -> None:
+    server.pair_status = status
+    server.pair_response = response
+    flows = hass.config_entries.flow
+    form = await flows.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_USER},
+        data=server.fields | {CONF_API_KEY: "  "},
+    )
+    assert form["step_id"] == "user"
+    assert form["errors"] == {"base": error}
+    assert DEVICE_CODE not in str(form)
+    assert not server.redirected
+    result = await flows.async_configure(form["flow_id"], server.fields)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert len(server.posts) == 1
+
+
+@pytest.mark.parametrize(
+    ("status", "key", "error"),
+    [
+        (410, KEY, "pair_expired"),
+        (409, KEY, "pair_denied"),
+        (307, KEY, "redirected"),
+        (200, KEY + "a", "pair_invalid"),
+        (200, KEY[:-1], "pair_invalid"),
+        (200, KEY[:-1] + "+", "pair_invalid"),
+        (200, None, "pair_invalid"),
+        (200, KEY, "invalid_auth"),
+    ],
+)
+async def test_redeem_error(
+    hass: HomeAssistant, server: Server, status: int, key: str | None, error: str
+) -> None:
+    form = await start_pairing(hass, server)
+    server.pair_status = status
+    server.pair_response = {"api_key": key}
+    server.status = 401
+    result = await hass.config_entries.flow.async_configure(form["flow_id"], {})
+    assert result["step_id"] == "user"
+    assert result["errors"] == {"base": error}
+    assert result["data_schema"] is not None
+    assert {
+        str(field): field.description["suggested_value"]
+        for field in result["data_schema"].schema
+        if field.description
+    } == {CONF_URL: server.url}
+    assert KEY not in str(result)
+    assert DEVICE_CODE not in str(result)
+    assert not server.redirected
+
+
+@pytest.mark.parametrize("before_start", [True, False])
+async def test_pairing_duplicate(hass: HomeAssistant, server: Server, before_start: bool) -> None:
+    if before_start:
+        await setup(hass, server)
+        result = await start_pairing(hass, server)
+        assert not server.posts
+    else:
+        form = await start_pairing(hass, server)
+        await setup(hass, server)
+        result = dict(await hass.config_entries.flow.async_configure(form["flow_id"], {}))
+        assert len(server.posts) == 1
+    assert result["reason"] == "already_configured"
+
+
+async def test_pairing_timeout(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, caplog: pytest.LogCaptureFixture
+) -> None:
+    url = "https://kvit.example.org"
+    aioclient_mock.post(f"{url}/api/v1/home-assistant", exc=TimeoutError(DEVICE_CODE))
+    form = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}, data={CONF_URL: url}
+    )
+    assert form["errors"] == {"base": "cannot_connect"}
+    assert DEVICE_CODE not in str(form)
+    assert DEVICE_CODE not in caplog.text

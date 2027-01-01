@@ -10,6 +10,8 @@ from uuid import UUID
 from aiohttp import ClientError, ClientSession
 from yarl import URL
 
+KEY_PATTERN = re.compile(r"kvit_ha_[a-zA-Z0-9_-]{43}")
+
 
 class KvitError(Exception):
     """The server is unreachable or did not return a Kvit summary."""
@@ -33,7 +35,9 @@ def base_url(value: str) -> str | None:
         url = URL(value.strip())
         if (
             url.scheme not in ("http", "https")
+            # The origin also appears in a Markdown link.
             or not url.host
+            or not re.fullmatch(r"[a-zA-Z0-9_.:-]+", url.raw_host or "")
             or not url.port
             or url.user is not None
             or url.password is not None

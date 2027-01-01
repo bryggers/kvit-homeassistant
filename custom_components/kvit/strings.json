@@ -3,11 +3,22 @@
     "step": {
       "user": {
         "title": "Connect to Kvit",
-        "description": "In Kvit, open Settings › Home Assistant and create a key. Enter the address Home Assistant can reach, for example {example_url}.",
+        "description": "Enter the address Home Assistant can use to reach Kvit, for example {example_url}. Leave the key blank to approve the connection in Kvit.",
         "data": {
           "url": "Kvit URL",
           "api_key": "Kvit key"
+        },
+        "data_description": {
+          "api_key": "If you already have a key, you can enter it here."
         }
+      },
+      "pair": {
+        "title": "Approve the connection in Kvit",
+        "description": "[Open Kvit]({url}) and sign in as a Paperless superuser. Compare the number with **{user_code}**. It is valid for five minutes. Tap **Allow** only if the numbers match, then continue here.\n\nSharing totals by currency is off by default."
+      },
+      "verify": {
+        "title": "Check the Kvit connection",
+        "description": "Kvit approved the connection. Continue here to try fetching the data again. You do not need to confirm the number again."
       },
       "reauth_confirm": {
         "title": "Replace Kvit key",
@@ -30,7 +41,14 @@
       "invalid_auth": "Kvit rejected the key. Create a key in Kvit under Settings › Home Assistant.",
       "invalid_url": "Enter the base address using HTTP or HTTPS, without a path or login details.",
       "invalid_response": "Check the address and update Kvit to a version with Home Assistant support.",
-      "waiting": "Kvit is waiting for Paperless to sync. Try again in a minute."
+      "waiting": "Kvit is waiting for Paperless to sync. Try again in a minute.",
+      "pair_pending": "Approval is still pending. Allow the connection in Kvit, then continue here.",
+      "pair_expired": "This request expired, was denied or has already been used. Request a new number.",
+      "pair_denied": "Kvit cannot issue a key. Check that you are a Paperless superuser. If you already granted access, revoke it in Kvit under Settings › Home Assistant before requesting a new key.",
+      "pair_rate_limit": "Too many requests. Wait a moment and try again.",
+      "pair_unsupported": "Kvit does not support approval at this address. Check the address or enter a key from Settings › Home Assistant in Kvit.",
+      "pair_invalid": "Kvit sent an invalid response. Check the address and your Kvit version.",
+      "redirected": "This address redirects elsewhere. Enter the direct Kvit address."
     },
     "abort": {
       "already_configured": "This Kvit server is already configured.",

@@ -3,11 +3,22 @@
     "step": {
       "user": {
         "title": "Mit Kvit verbinden",
-        "description": "Erstelle in Kvit unter Einstellungen › Home Assistant einen Schlüssel. Gib die Adresse ein, unter der Home Assistant Kvit erreicht, zum Beispiel {example_url}.",
+        "description": "Gib die Adresse ein, unter der Home Assistant Kvit erreicht, zum Beispiel {example_url}. Lass das Schlüsselfeld leer, um die Verbindung in Kvit zu bestätigen.",
         "data": {
           "url": "Kvit-Adresse",
           "api_key": "Kvit-Schlüssel"
+        },
+        "data_description": {
+          "api_key": "Falls du schon einen Schlüssel hast, kannst du ihn hier eingeben."
         }
+      },
+      "pair": {
+        "title": "Verbindung in Kvit bestätigen",
+        "description": "[Kvit öffnen]({url}) und als Paperless-Superuser anmelden. Vergleiche die Zahl mit **{user_code}**. Sie gilt fünf Minuten. Tippe nur bei gleicher Zahl auf **Erlauben**. Gehe dann hier weiter.\n\nSummen je Währung sind standardmäßig ausgeschaltet."
+      },
+      "verify": {
+        "title": "Verbindung zu Kvit prüfen",
+        "description": "Kvit hat die Verbindung erlaubt. Gehe hier weiter, um die Daten erneut abzurufen. Du musst die Zahl nicht noch einmal bestätigen."
       },
       "reauth_confirm": {
         "title": "Kvit-Schlüssel ersetzen",
@@ -30,7 +41,14 @@
       "invalid_auth": "Kvit lehnt den Schlüssel ab. Erstelle in Kvit unter Einstellungen › Home Assistant einen Schlüssel.",
       "invalid_url": "Gib die Adresse mit HTTP oder HTTPS ohne Pfad und Zugangsdaten ein.",
       "invalid_response": "Prüfe die Adresse und aktualisiere Kvit auf eine Version mit Home-Assistant-Unterstützung.",
-      "waiting": "Kvit wartet auf den Abgleich mit Paperless. Versuche es in einer Minute erneut."
+      "waiting": "Kvit wartet auf den Abgleich mit Paperless. Versuche es in einer Minute erneut.",
+      "pair_pending": "Die Bestätigung steht noch aus. Erlaube die Verbindung in Kvit und gehe dann hier weiter.",
+      "pair_expired": "Die Anfrage ist abgelaufen, wurde abgelehnt oder schon verwendet. Fordere eine neue Zahl an.",
+      "pair_denied": "Kvit kann keinen Schlüssel ausstellen. Prüfe, ob du in Paperless Superuser bist. Besteht schon eine Freigabe, widerrufe sie in Kvit unter Einstellungen › Home Assistant, bevor du eine neue anforderst.",
+      "pair_rate_limit": "Zu viele Anfragen. Warte kurz und versuche es erneut.",
+      "pair_unsupported": "Kvit unterstützt die Bestätigung unter dieser Adresse nicht. Prüfe die Adresse oder gib einen Schlüssel aus Kvit unter Einstellungen › Home Assistant ein.",
+      "pair_invalid": "Kvit hat eine ungültige Antwort gesendet. Prüfe die Adresse und die Kvit-Version.",
+      "redirected": "Diese Adresse leitet weiter. Gib die direkte Adresse von Kvit ein."
     },
     "abort": {
       "already_configured": "Dieser Kvit-Server ist bereits eingerichtet.",

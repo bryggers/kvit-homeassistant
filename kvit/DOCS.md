@@ -57,7 +57,13 @@ Im vertrauten Heimnetz kannst du dafür auch in Home Assistant **Apps › Paperl
 
 ## Sensoren und Kalender in Home Assistant
 
-Die [Kvit-Integration](https://github.com/bryggers/kvit-homeassistant#integration) zeigt offene Rechnungen, Antworten und Fristen gemeinsamer Belege. Erstelle in Kvit unter **Einstellungen › Verbindungen › Home Assistant** einen eigenen Schlüssel. Dafür brauchst du ein Superuser-Konto in Paperless. Summen je Währung kannst du dort gesondert freigeben. Der Paperless-Token bleibt bei Kvit.
+Die [Kvit-Integration](https://github.com/bryggers/kvit-homeassistant#integration) zeigt offene Rechnungen, Antworten und Fristen gemeinsamer Belege. Der Paperless-Token bleibt bei Kvit.
+
+1. Öffne in Home Assistant **Einstellungen › Geräte & Dienste › Integration hinzufügen › Kvit**. Gib die direkte Adresse von Kvit ein, lass das Schlüsselfeld leer und tippe auf **Weiter**.
+2. Öffne den Link und melde dich in Kvit als Paperless-Superuser an. Vergleiche die sechsstellige Zahl mit der in Home Assistant. Sie gilt fünf Minuten. Tippe nur bei gleicher Zahl auf **Erlauben**.
+3. Gehe zurück zu Home Assistant und tippe auf **Weiter**. Wartet Kvit auf Paperless, versuche es nach einer Minute im selben Dialog erneut.
+
+Hast du schon einen Kvit-Schlüssel, kannst du ihn direkt mit der Adresse eingeben. Unter **Einstellungen › Home Assistant** in Kvit kannst du die Freigabe widerrufen oder einen Schlüssel von Hand erstellen. **Summen je Währung teilen** ist dort standardmäßig ausgeschaltet.
 
 ## Styr verbinden
 
