@@ -11,6 +11,8 @@ Du brauchst Home Assistant ab 2026.12 und Kvit ab 0.9.0. Für die Kopplung per B
 
 [Öffne Kvit im Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=bryggers&repository=kvit-homeassistant&category=integration) oder wähle in Kvit **Einstellungen › Verbindungen › Home Assistant › Integration einrichten › Im Marketplace öffnen**.
 
+Fragt der Marketplace nach GitHub, verbinde dein Konto und öffne den Kvit-Link erneut.
+
 Falls der Link nicht funktioniert, öffne **Einstellungen › Marketplace › Über Link hinzufügen** und gib `https://github.com/bryggers/kvit-homeassistant` ein.
 
 Installiere **Kvit** und starte Home Assistant neu, falls es dich darum bittet. In HACS kannst du dieselbe Adresse als benutzerdefiniertes Repository der Kategorie **Integration** eintragen.

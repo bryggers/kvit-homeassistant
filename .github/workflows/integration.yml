@@ -40,3 +40,13 @@ jobs:
         with:
           persist-credentials: false
       - uses: home-assistant/actions/hassfest@master
+
+  marketplace:
+    name: Marketplace
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+          comment: "false"
