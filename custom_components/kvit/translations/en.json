@@ -1,0 +1,83 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Kvit",
+        "description": "In Kvit, open Settings › Home Assistant and create a key. Enter the address Home Assistant can reach, for example https://kvit.example.org.",
+        "data": {
+          "url": "Kvit URL",
+          "api_key": "Kvit key"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Replace Kvit key",
+        "description": "Create a new key at {url} under Settings › Home Assistant.",
+        "data": {
+          "api_key": "Kvit key"
+        }
+      },
+      "reconfigure": {
+        "title": "Change Kvit connection",
+        "description": "Enter the address and key for the same Kvit server.",
+        "data": {
+          "url": "Kvit URL",
+          "api_key": "Kvit key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Check the Kvit address and the connection to Paperless.",
+      "invalid_auth": "Kvit rejected the key. Create a key in Kvit under Settings › Home Assistant.",
+      "invalid_url": "Enter the base address with http:// or https://, without a path or login details.",
+      "invalid_response": "Check the address and update Kvit to a version with Home Assistant support.",
+      "waiting": "Kvit is waiting for Paperless to sync. Try again in a minute."
+    },
+    "abort": {
+      "already_configured": "This Kvit server is already configured.",
+      "wrong_instance": "This is a different Kvit server. Add it as a new integration.",
+      "reauth_successful": "Kvit key updated.",
+      "reconfigure_successful": "Kvit connection updated."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "bills": {
+        "name": "Open bills"
+      },
+      "replies": {
+        "name": "Pending replies"
+      },
+      "overdue": {
+        "name": "Overdue"
+      },
+      "due_today": {
+        "name": "Due today"
+      },
+      "next_due": {
+        "name": "Next deadline"
+      },
+      "total": {
+        "name": "Known amount due in {currency}"
+      },
+      "missing": {
+        "name": "Bills without an amount"
+      }
+    },
+    "calendar": {
+      "deadlines": {
+        "name": "Deadlines"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Kvit rejected the key. Create a key in Kvit under Settings › Home Assistant."
+    },
+    "unavailable": {
+      "message": "Check the Kvit address and the connection to Paperless."
+    },
+    "wrong_instance": {
+      "message": "This is a different Kvit server. Add it as a new integration."
+    }
+  }
+}

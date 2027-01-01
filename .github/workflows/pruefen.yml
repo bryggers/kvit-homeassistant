@@ -2,9 +2,9 @@ name: Kvit für Home Assistant prüfen
 on:
   push:
     branches: [main]
-    paths: ['kvit/**', 'tests/**', '.github/workflows/pruefen.yml']
+    paths: ['kvit/**', 'tests/*.mjs', '.github/workflows/pruefen.yml']
   pull_request:
-    paths: ['kvit/**', 'tests/**', '.github/workflows/pruefen.yml']
+    paths: ['kvit/**', 'tests/*.mjs', '.github/workflows/pruefen.yml']
   workflow_dispatch:
 
 permissions:

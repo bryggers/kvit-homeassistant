@@ -55,6 +55,10 @@ Im vertrauten Heimnetz kannst du dafür auch in Home Assistant **Apps › Paperl
 
 Öffne Kvit über die lokale IP-Adresse oder einen Namen wie `homeassistant.local`. Nach etwa einer Minute öffnet **Paperless** am Beleg direkt die passende Dokumentansicht. Melde dich dort bei Bedarf mit deinem persönlichen Konto an. Hinter einem Proxy bleibt es ohne eigene Browseradresse bei **Original**.
 
+## Sensoren und Kalender in Home Assistant
+
+Die [Kvit-Integration](https://github.com/bryggers/kvit-homeassistant#integration) zeigt offene Rechnungen, Antworten und Fristen gemeinsamer Belege. Erstelle in Kvit unter **Einstellungen › Verbindungen › Home Assistant** einen eigenen Schlüssel. Dafür brauchst du ein Superuser-Konto in Paperless. Summen je Währung kannst du dort gesondert freigeben. Der Paperless-Token bleibt bei Kvit.
+
 ## Styr verbinden
 
 Melde dich in Kvit mit einem persönlichen Konto an, das in Paperless **Superuser** ist. Ein normales Konto kann Belege lesen, aber keine Verbindung zu Styr einrichten. Zeigt Kvit unter **Einstellungen › Gefunden** den Eintrag **Styr**, tippe auf **Verbinden**. Öffne Styr. Steht dort dieselbe Zahl, tippe auf **Erlauben**.

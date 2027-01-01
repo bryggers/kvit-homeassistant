@@ -1,0 +1,32 @@
+{
+  "entity": {
+    "sensor": {
+      "bills": {
+        "default": "mdi:receipt-text-outline"
+      },
+      "replies": {
+        "default": "mdi:email-outline"
+      },
+      "overdue": {
+        "default": "mdi:calendar-alert"
+      },
+      "due_today": {
+        "default": "mdi:calendar-today"
+      },
+      "next_due": {
+        "default": "mdi:calendar-clock"
+      },
+      "total": {
+        "default": "mdi:cash-multiple"
+      },
+      "missing": {
+        "default": "mdi:cash-question"
+      }
+    },
+    "calendar": {
+      "deadlines": {
+        "default": "mdi:calendar-check"
+      }
+    }
+  }
+}

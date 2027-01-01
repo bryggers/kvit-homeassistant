@@ -1,0 +1,12 @@
+{
+  "domain": "kvit",
+  "name": "Kvit",
+  "codeowners": ["@Subnet-Zero"],
+  "config_flow": true,
+  "documentation": "https://github.com/bryggers/kvit-homeassistant",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/bryggers/kvit-homeassistant/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

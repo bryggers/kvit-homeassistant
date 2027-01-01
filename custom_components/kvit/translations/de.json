@@ -1,0 +1,83 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit Kvit verbinden",
+        "description": "Erstelle in Kvit unter Einstellungen › Home Assistant einen Schlüssel. Gib die Adresse ein, unter der Home Assistant Kvit erreicht, zum Beispiel https://kvit.example.org.",
+        "data": {
+          "url": "Kvit-Adresse",
+          "api_key": "Kvit-Schlüssel"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Kvit-Schlüssel ersetzen",
+        "description": "Erstelle unter {url} in den Einstellungen unter Home Assistant einen neuen Schlüssel.",
+        "data": {
+          "api_key": "Kvit-Schlüssel"
+        }
+      },
+      "reconfigure": {
+        "title": "Kvit-Verbindung ändern",
+        "description": "Gib Adresse und Schlüssel desselben Kvit-Servers ein.",
+        "data": {
+          "url": "Kvit-Adresse",
+          "api_key": "Kvit-Schlüssel"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Prüfe die Kvit-Adresse und die Verbindung zu Paperless.",
+      "invalid_auth": "Kvit lehnt den Schlüssel ab. Erstelle in Kvit unter Einstellungen › Home Assistant einen Schlüssel.",
+      "invalid_url": "Gib die Adresse mit http:// oder https:// ohne Pfad und Zugangsdaten ein.",
+      "invalid_response": "Prüfe die Adresse und aktualisiere Kvit auf eine Version mit Home-Assistant-Unterstützung.",
+      "waiting": "Kvit wartet auf den Abgleich mit Paperless. Versuche es in einer Minute erneut."
+    },
+    "abort": {
+      "already_configured": "Dieser Kvit-Server ist bereits eingerichtet.",
+      "wrong_instance": "Das ist ein anderer Kvit-Server. Füge ihn als neue Integration hinzu.",
+      "reauth_successful": "Kvit-Schlüssel aktualisiert.",
+      "reconfigure_successful": "Kvit-Verbindung aktualisiert."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "bills": {
+        "name": "Offene Rechnungen"
+      },
+      "replies": {
+        "name": "Offene Antworten"
+      },
+      "overdue": {
+        "name": "Überfällig"
+      },
+      "due_today": {
+        "name": "Heute fällig"
+      },
+      "next_due": {
+        "name": "Nächste Frist"
+      },
+      "total": {
+        "name": "Bekannte Summe in {currency}"
+      },
+      "missing": {
+        "name": "Rechnungen ohne Betrag"
+      }
+    },
+    "calendar": {
+      "deadlines": {
+        "name": "Fristen"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Kvit lehnt den Schlüssel ab. Erstelle in Kvit unter Einstellungen › Home Assistant einen Schlüssel."
+    },
+    "unavailable": {
+      "message": "Prüfe die Kvit-Adresse und die Verbindung zu Paperless."
+    },
+    "wrong_instance": {
+      "message": "Das ist ein anderer Kvit-Server. Füge ihn als neue Integration hinzu."
+    }
+  }
+}

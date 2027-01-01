@@ -1,0 +1,42 @@
+name: Kvit-Integration prüfen
+on:
+  push:
+    branches: [main]
+    paths: ['custom_components/**', 'tests/**/*.py', 'hacs.json', 'pyproject.toml', 'requirements_test.txt', '.github/workflows/integration.yml']
+  pull_request:
+    paths: ['custom_components/**', 'tests/**/*.py', 'hacs.json', 'pyproject.toml', 'requirements_test.txt', '.github/workflows/integration.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+      - run: python -m pip install -r requirements_test.txt
+      - run: ruff check . && ruff format --check .
+      - run: mypy
+      - run: pytest --cov
+
+  hassfest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: home-assistant/actions/hassfest@master

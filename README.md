@@ -1,8 +1,50 @@
 # Kvit für Home Assistant
 
-[Kvit](https://github.com/bryggers/kvit) erinnert dich an offene Rechnungen und Fristen in Paperless-ngx. Du brauchst Home Assistant OS und Paperless-ngx ab 3.1. Du kannst [Paperless als Community-App auf demselben Gerät installieren](kvit/DOCS.md#paperless-auf-demselben-gerät).
+[Kvit](https://github.com/bryggers/kvit) erinnert dich an offene Rechnungen und Fristen in Paperless-ngx. Die App startet Kvit auf Home Assistant OS. Mit der [Integration](#integration) bekommst du Sensoren und einen Kalender, auch wenn Kvit auf einem eigenen Server läuft.
 
-## In Home Assistant installieren
+## Integration
+
+Du brauchst Home Assistant ab 2026.12 und eine Kvit-Version mit **Einstellungen › Verbindungen › Home Assistant**. Läuft Kvit schon in Docker, kannst du die Installation der App überspringen.
+
+<!-- ha-marketplace:exclude-start -->
+### Installation
+
+Öffne **Einstellungen › Marketplace › Über Link hinzufügen** und gib `https://github.com/bryggers/kvit-homeassistant` ein. Installiere **Kvit** und starte Home Assistant neu. In HACS kannst du dieselbe Adresse als benutzerdefiniertes Repository der Kategorie **Integration** eintragen.
+
+Von Hand geht es auch. Kopiere den Ordner [custom_components/kvit](custom_components/kvit) nach `config/custom_components/kvit` und starte Home Assistant neu.
+
+<!-- ha-marketplace:exclude-end -->
+### Kvit verbinden
+
+1. Melde dich in Kvit mit einem Konto an, das in Paperless Superuser ist. Öffne **Einstellungen › Verbindungen › Home Assistant** und tippe auf **Schlüssel erstellen**. Kvit zeigt ihn nur einmal.
+2. Öffne in Home Assistant **Einstellungen › Geräte & Dienste › Integration hinzufügen › Kvit**.
+3. Gib die Kvit-Adresse und den Schlüssel ein. Verwende die direkte Adresse ohne Pfad, zum Beispiel `https://kvit.example.org`. Die App erreichst du im Heimnetz normalerweise unter der Adresse deines Home-Assistant-Geräts auf Port 3400. Verwende HTTP nur in einem vertrauenswürdigen Netz. Über HTTP gehen Schlüssel und Daten unverschlüsselt durchs Netz.
+
+### Sensoren und Kalender
+
+Home Assistant fragt Kvit jede Minute. Alle Werte beziehen sich auf offene Aufgaben zu gemeinsamen Belegen ohne Besitzer in Paperless. Persönliche und vertrauliche Belege zählen auch dann nicht mit, wenn du sie in Kvit selbst sehen kannst. Titel, Absender, Kontodaten und Dokumente bleiben in Kvit.
+
+| Sensor | Was er zählt oder anzeigt |
+|---|---|
+| Offene Rechnungen | Was du noch überweisen musst, auch ohne Frist |
+| Offene Antworten | Was du noch beantworten musst |
+| Heute fällig | Rechnungen und Antworten mit Frist heute |
+| Überfällig | Offene Aufgaben mit Frist vor heute |
+| Nächste Frist | Heute oder das nächste Fälligkeitsdatum. Ohne anstehende Frist ist der Wert unbekannt |
+
+Der Kalender **Fristen** zeigt pro Tag einen ganztägigen Termin mit der Anzahl offener Fristen. Erledigte Aufgaben verschwinden beim nächsten Abruf. Für eine Erinnerung kannst du etwa morgens um acht prüfen, ob „Heute fällig“ größer als null ist.
+
+**Summen je Währung teilen** ist in Kvit ausgeschaltet. Schaltest du es ein, erscheinen Sensoren für die bekannten offenen Beträge und die Anzahl der Rechnungen ohne Betrag. Kvit addiert Euro und Fremdwährungen getrennt. Auch eine einzelne offene Rechnung kann so ihren Betrag verraten. Nach dem Ausschalten werden die Betragssensoren beim nächsten Abruf nicht verfügbar. Frühere Werte können im Verlauf und in Sicherungen von Home Assistant bleiben.
+
+### Wenn die Verbindung ausfällt
+
+- Sind die Sensoren nicht verfügbar, prüfe die Kvit-Adresse und den Abgleich mit Paperless. Ist der letzte erfolgreiche Abgleich fünf Minuten alt oder meldet Paperless einen Fehler, liefert Kvit keine Werte.
+- Für einen neuen Schlüssel tippe in Kvit auf **Schlüssel widerrufen** und erstelle einen neuen. Home Assistant fordert dich beim nächsten Abruf auf, ihn einzugeben. Die Entitäten bleiben erhalten.
+- Zieht derselbe Kvit-Server um, wähle in Home Assistant bei der Integration **Neu konfigurieren**. Gib die neue Adresse und den Schlüssel ein. Für einen anderen Haushalt füge eine weitere Integration hinzu.
+
+## App auf Home Assistant OS installieren
+
+Für die App brauchst du Home Assistant OS und Paperless-ngx ab 3.1.
 
 [![Kvit in Home Assistant öffnen](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=8a37b347_kvit&repository_url=https%3A%2F%2Fgithub.com%2Fbryggers%2Fkvit-homeassistant)
 
@@ -30,6 +72,16 @@ Du kannst Kvit auch vor Paperless starten. Kvit zeigt den Installationslink und 
 [Verbinde Styr](kvit/DOCS.md#styr-verbinden). Kvit liest Kassenbons standardmäßig aus dem von Paperless erkannten Text, ohne KI. Du prüfst die Artikel und Mengen und tippst auf **Einräumen**. Styr speichert die Artikel, die du zuordnest und bestätigst. In den [Einstellungen zur Bonerkennung](kvit/DOCS.md#kassenbons-automatisch-erkennen) kannst du Bilder bei unvollständigem Text für einen KI-Anbieter freigeben oder die Erkennung abschalten.
 
 ## Lokal testen
+
+Für die Integration brauchst du Python ab 3.14.2. Die Tests starten Home Assistant mit einem lokalen HTTP-Server und erfundenen Daten.
+
+```sh
+python3.14 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements_test.txt
+pytest --cov
+ruff check . && ruff format --check . && mypy
+```
 
 Der App-Test braucht Node.js 26, PostgreSQL 18 mit Server und Kommandozeilenprogrammen im Suchpfad sowie den gebauten [Kvit-Server](https://github.com/bryggers/kvit) mit seinen Abhängigkeiten. Führe `node --test tests/*.mjs` als normaler Benutzer aus. Standardmäßig liegt der Server unter `../kvit/app`. Mit `APP_DIR` kannst du einen anderen absoluten Pfad angeben. Der Test legt eine eigene Datenbank im temporären Verzeichnis an. Paperless spielt ein lokaler Testserver.
 
