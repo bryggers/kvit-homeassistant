@@ -14,7 +14,7 @@
       },
       "pair": {
         "title": "Approve the connection in Kvit",
-        "description": "[Open Kvit]({url}) and sign in as a Paperless superuser. Compare the number with **{user_code}**. It is valid for five minutes. Tap **Allow** only if the numbers match, then continue here.\n\nSharing totals by currency is off by default."
+        "description": "[Open Kvit]({url}) and sign in as a Paperless superuser. Compare the number with **{user_code}**. It is valid for five minutes. Tap **Allow** only if the numbers match, then continue here.\n\nTotals by currency stay off unless you explicitly share them in Kvit."
       },
       "verify": {
         "title": "Check the Kvit connection",
@@ -22,7 +22,7 @@
       },
       "reauth_confirm": {
         "title": "Replace Kvit key",
-        "description": "Create a new key at {url} under Settings › Connections › Home Assistant.",
+        "description": "Leave the key blank to approve access at {url} with a new number. If you already have a new Kvit key, enter it here.",
         "data": {
           "api_key": "Kvit key"
         }
@@ -38,7 +38,7 @@
     },
     "error": {
       "cannot_connect": "Check the Kvit address and the connection to Paperless.",
-      "invalid_auth": "Kvit rejected the key. Create a key in Kvit under Settings › Connections › Home Assistant.",
+      "invalid_auth": "Check the Kvit key or leave it blank during setup or reauthentication to approve access in Kvit.",
       "invalid_url": "Enter the base address using HTTP or HTTPS, without a path or login details.",
       "invalid_response": "Check the address and update Kvit to a version with Home Assistant support.",
       "waiting": "Kvit is waiting for Paperless to sync. Try again in a minute.",
@@ -79,17 +79,55 @@
       },
       "missing": {
         "name": "Bills without an amount"
+      },
+      "open_tasks": {
+        "name": "Open tasks"
+      },
+      "due_tomorrow": {
+        "name": "Due tomorrow"
+      },
+      "week": {
+        "name": "Due in the next seven days"
+      },
+      "undated": {
+        "name": "Tasks without a deadline"
+      },
+      "oldest_overdue": {
+        "name": "Oldest overdue deadline"
+      },
+      "bills_today": {
+        "name": "Bills due today"
+      },
+      "replies_today": {
+        "name": "Replies due today"
+      },
+      "bills_overdue": {
+        "name": "Overdue bills"
+      },
+      "replies_overdue": {
+        "name": "Overdue replies"
+      },
+      "last_sync": {
+        "name": "Last successful Paperless sync"
       }
     },
     "calendar": {
       "deadlines": {
         "name": "Deadlines"
       }
+    },
+    "binary_sensor": {
+      "due": {
+        "name": "Due today or overdue"
+      },
+      "valid": {
+        "name": "Data confirmed"
+      }
     }
   },
   "exceptions": {
     "invalid_auth": {
-      "message": "Kvit rejected the key. Create a key in Kvit under Settings › Connections › Home Assistant."
+      "message": "Kvit rejected the key. Approve access in Kvit again or enter a new key."
     },
     "unavailable": {
       "message": "Check the Kvit address and the connection to Paperless."

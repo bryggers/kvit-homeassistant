@@ -43,8 +43,10 @@ class KvitCalendar(KvitEntity, CalendarEntity):
     @property
     def event(self) -> CalendarEvent | None:
         """Return the current or next event."""
+        if not self.available:
+            return None
         day = self.coordinator.data.next_due
-        return self._event(day) if day and self.available else None
+        return self._event(day) if day else None
 
     async def async_get_events(
         self, hass: HomeAssistant, start_date: datetime, end_date: datetime

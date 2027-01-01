@@ -63,7 +63,11 @@ Die [Kvit-Integration](https://github.com/bryggers/kvit-homeassistant#integratio
 2. Öffne den Link und melde dich in Kvit als Paperless-Superuser an. Vergleiche die sechsstellige Zahl mit der in Home Assistant. Sie gilt fünf Minuten. Tippe nur bei gleicher Zahl auf **Erlauben**.
 3. Gehe zurück zu Home Assistant und tippe auf **Weiter**. Wartet Kvit auf Paperless, versuche es nach einer Minute im selben Dialog erneut.
 
-Hast du schon einen Kvit-Schlüssel, kannst du ihn direkt mit der Adresse eingeben. Unter **Einstellungen › Verbindungen › Home Assistant** in Kvit kannst du die Freigabe widerrufen oder unter **Mit Schlüssel verbinden** einen Schlüssel erstellen. **Summen je Währung teilen** ist dort standardmäßig ausgeschaltet.
+Hast du schon einen Kvit-Schlüssel, kannst du ihn direkt mit der Adresse eingeben. Unter **Einstellungen › Verbindungen › Home Assistant** in Kvit kannst du die Freigabe widerrufen oder unter **Mit Schlüssel verbinden** einen Schlüssel erstellen. Beim Bestätigen und später in den Einstellungen kannst du **Summen je Währung teilen** einschalten. Anfangs ist der Schalter aus. Bei nur einer Rechnung ist deren Betrag erkennbar. Home Assistant kann frühere Werte im Verlauf behalten.
+
+Die Sensoren zeigen, was heute, morgen oder in den nächsten sieben Tagen fällig ist. Die sieben Tage beginnen heute. Für heute und für überfällige Aufgaben gibt es getrennte Zähler für Rechnungen und Antworten. Frag Assist zum Beispiel „Was ist bei Kvit offen?“ oder „Wann ist die nächste Frist in Kvit?“.
+
+Bei einer Störung geht **Bestätigter Datenstand** aus. Der letzte erfolgreiche Abgleich bleibt ablesbar. Die Aufgabenzähler sind dann nicht verfügbar. Nach einem Widerruf kannst du in Home Assistant bei der erneuten Anmeldung das Schlüsselfeld leer lassen und die neue Zahl bestätigen.
 
 ## Styr verbinden
 

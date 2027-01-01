@@ -21,11 +21,49 @@
       },
       "missing": {
         "default": "mdi:cash-question"
+      },
+      "open_tasks": {
+        "default": "mdi:clipboard-list-outline"
+      },
+      "due_tomorrow": {
+        "default": "mdi:calendar-arrow-right"
+      },
+      "week": {
+        "default": "mdi:calendar-week"
+      },
+      "undated": {
+        "default": "mdi:calendar-blank-outline"
+      },
+      "oldest_overdue": {
+        "default": "mdi:calendar-alert"
+      },
+      "bills_today": {
+        "default": "mdi:receipt-text-clock-outline"
+      },
+      "replies_today": {
+        "default": "mdi:email-clock-outline"
+      },
+      "bills_overdue": {
+        "default": "mdi:receipt-text-alert-outline"
+      },
+      "replies_overdue": {
+        "default": "mdi:email-alert-outline"
+      },
+      "last_sync": {
+        "default": "mdi:clock-check-outline"
       }
     },
     "calendar": {
       "deadlines": {
         "default": "mdi:calendar-check"
+      }
+    },
+    "binary_sensor": {
+      "due": {
+        "default": "mdi:calendar-alert"
+      },
+      "valid": {
+        "default": "mdi:check-decagram-outline"
       }
     }
   }

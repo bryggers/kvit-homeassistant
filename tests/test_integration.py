@@ -1,24 +1,28 @@
 """Exercise the config flow and real Home Assistant platforms over HTTP."""
 
 from collections.abc import AsyncIterator
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 import pytest
+from pytest_homeassistant.common import async_fire_time_changed
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.kvit.api import InvalidResponseError, base_url, parse_summary
 from custom_components.kvit.const import DOMAIN
 from custom_components.kvit.coordinator import KvitConfigEntry
+from custom_components.kvit.diagnostics import async_get_config_entry_diagnostics
 from homeassistant import config_entries
+from homeassistant.components import conversation
 from homeassistant.components.calendar import DOMAIN as CALENDAR
 from homeassistant.const import CONF_API_KEY, CONF_URL, STATE_UNAVAILABLE, STATE_UNKNOWN
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Context, HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import entity_registry as er, intent
+from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 
 KEY = "kvit_ha_" + "a" * 43
@@ -105,8 +109,8 @@ def entity_id(hass: HomeAssistant, key: str, domain: str = "sensor") -> str:
     return name
 
 
-def state(hass: HomeAssistant, key: str) -> str:
-    value = hass.states.get(entity_id(hass, key))
+def state(hass: HomeAssistant, key: str, domain: str = "sensor") -> str:
+    value = hass.states.get(entity_id(hass, key, domain))
     assert value
     return value.state
 
@@ -122,7 +126,7 @@ async def test_setup_deadlines_and_removal(hass: HomeAssistant, server: Server) 
     assert [
         state(hass, key) for key in ("bills", "replies", "overdue", "due_today", "next_due")
     ] == ["3", "2", "1", "2", "2027-03-28"]
-    assert len(er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)) == 6
+    assert len(er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)) == 18
     duplicate = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}, data=server.fields
     )
@@ -192,7 +196,7 @@ async def test_revoked_key_and_reauth(hass: HomeAssistant, server: Server) -> No
     await refresh(hass, entry)
     (flow,) = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
     assert flow["step_id"] == "reauth_confirm"
-    retry = await hass.config_entries.flow.async_configure(flow["flow_id"], {CONF_API_KEY: " "})
+    retry = await hass.config_entries.flow.async_configure(flow["flow_id"], {CONF_API_KEY: "wrong"})
     assert retry["errors"] == {CONF_API_KEY: "invalid_auth"}
     assert not server.posts
     result = await hass.config_entries.flow.async_configure(
@@ -351,7 +355,7 @@ async def test_pairing(
     await hass.async_block_till_done()
     assert state(hass, "bills") == "3"
     assert (
-        len(er.async_entries_for_config_entry(er.async_get(hass), result["result"].entry_id)) == 6
+        len(er.async_entries_for_config_entry(er.async_get(hass), result["result"].entry_id)) == 18
     )
     assert DEVICE_CODE not in caplog.text
     assert KEY not in caplog.text
@@ -475,3 +479,213 @@ async def test_pairing_timeout(
     assert form["errors"] == {"base": "cannot_connect"}
     assert DEVICE_CODE not in str(form)
     assert DEVICE_CODE not in caplog.text
+
+
+async def test_seven_calendar_days_and_breakdown(hass: HomeAssistant, server: Server) -> None:
+    server.summary.update(
+        rechnungen=5,
+        antworten=4,
+        fristen={
+            "2027-03-26": 1,
+            "2027-03-27": 1,
+            "2027-03-28": 3,
+            "2027-03-29": 1,
+            "2027-04-03": 1,
+            "2027-04-04": 1,
+        },
+        rechnungsfristen={"2027-03-26": 1, "2027-03-28": 2, "2027-03-29": 1, "2027-04-03": 1},
+        antwortfristen={"2027-03-27": 1, "2027-03-28": 1, "2027-04-04": 1},
+    )
+    entry = await setup(hass, server)
+    assert state(hass, "open_tasks") == "9"
+    assert state(hass, "week") == "5"
+    assert state(hass, "due_tomorrow") == "1"
+    assert state(hass, "oldest_overdue") == "2027-03-26"
+    assert state(hass, "undated") == "1"
+    assert state(hass, "bills_today") == "2"
+    assert state(hass, "replies_today") == "1"
+    assert state(hass, "bills_overdue") == "1"
+    assert state(hass, "replies_overdue") == "1"
+    assert state(hass, "due", "binary_sensor") == "on"
+    server.summary.update(heute="2027-03-25")
+    await refresh(hass, entry)
+    assert state(hass, "due", "binary_sensor") == "off"
+    assert state(hass, "oldest_overdue") == STATE_UNKNOWN
+    assert state(hass, "bills_today") == "0"
+
+
+async def test_old_kvit_does_not_invent_zeroes(hass: HomeAssistant, server: Server) -> None:
+    await setup(hass, server)
+    assert state(hass, "bills_today") == STATE_UNAVAILABLE
+    assert state(hass, "replies_overdue") == STATE_UNAVAILABLE
+    assert state(hass, "last_sync") == STATE_UNKNOWN
+    assert state(hass, "valid", "binary_sensor") == "on"
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"heute": "9999-12-31"},
+        {"abgleich_am": "2027-03-28T10:00:00"},
+        {"abgleich_am": None},
+        {"antwortfristen": {}},
+        {
+            "rechnungsfristen": {},
+            "antwortfristen": {"2027-03-30": 1, "2027-03-28": 2, "2027-03-27": 1},
+        },
+        {
+            "rechnungsfristen": {"2027-03-27": 1, "2027-03-28": 1},
+            "antwortfristen": {"2027-03-30": 1},
+        },
+        {
+            "rechnungsfristen": {"2027-03-27": 1, "2027-03-28": 2},
+            "antwortfristen": {"2027-03-31": 1},
+        },
+    ],
+)
+def test_bad_deadline_breakdown(changes: dict[str, Any]) -> None:
+    with pytest.raises(InvalidResponseError):
+        parse_summary(SUMMARY | changes)
+
+
+async def test_outage_and_restart(hass: HomeAssistant, server: Server) -> None:
+    stamp = dt_util.utcnow().replace(microsecond=0).isoformat()
+    server.summary.update(abgleich_am=stamp)
+    entry = await setup(hass, server)
+    server.status = 503
+    await refresh(hass, entry)
+    assert state(hass, "valid", "binary_sensor") == "off"
+    assert state(hass, "due", "binary_sensor") == STATE_UNAVAILABLE
+    assert state(hass, "open_tasks") == STATE_UNAVAILABLE
+    assert state(hass, "last_sync") == stamp
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert state(hass, "valid", "binary_sensor") == "off"
+    assert state(hass, "last_sync") == stamp
+    assert state(hass, "open_tasks") == STATE_UNAVAILABLE
+    server.status = 200
+    await refresh(hass, entry)
+    assert state(hass, "valid", "binary_sensor") == "on"
+    assert state(hass, "open_tasks") == "5"
+
+
+async def test_diagnostics_contain_only_capability_flags(
+    hass: HomeAssistant, server: Server
+) -> None:
+    server.summary.update(betraege={"summen": {"EUR": 4999}, "ohne_betrag": 0})
+    entry = await setup(hass, server)
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert diag["totals_available"]
+    assert all(type(v) is bool for v in diag.values())
+    server.status = 503
+    await refresh(hass, entry)
+    assert not any((await async_get_config_entry_diagnostics(hass, entry)).values())
+
+
+async def ask(hass: HomeAssistant, text: str, lang: str = "de") -> str:
+    result = await conversation.async_converse(hass, text, None, Context(), language=lang)
+    return str(result.response.speech["plain"]["speech"])
+
+
+async def test_assist_answers_and_outage(hass: HomeAssistant, server: Server) -> None:
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await async_setup_component(hass, "conversation", {})
+    server.summary.update(betraege={"summen": {"EUR": 4999}, "ohne_betrag": 0})
+    entry = await setup(hass, server)
+    assert await ask(hass, "Was ist bei Kvit offen?") == "Offen sind 3 Rechnungen und 2 Antworten."
+    assert await ask(hass, "Was ist heute in Kvit fällig?") == "Heute sind 2 Aufgaben fällig."
+    assert (
+        await ask(hass, "Was ist morgen bei Kvit fällig?") == "Morgen sind keine Aufgaben fällig."
+    )
+    assert await ask(hass, "Was ist in Kvit überfällig?") == "Überfällig ist eine Aufgabe."
+    assert "28.03.2027" in await ask(hass, "Wann ist die nächste Frist in Kvit?")
+    assert "aktuelle Daten" in await ask(hass, "Ist Kvit aktuell?")
+    assert "3 tasks" in await ask(hass, "What is due in Kvit in the next seven days?", "en")
+    assert "one" in (await ask(hass, "What is overdue in Kvit?", "en")).lower()
+    assert "3 bills and 2 replies" in await ask(hass, "What is open in Kvit?", "en")
+    server.summary.update(rechnungen=0, antworten=0, fristen={})
+    del server.summary["betraege"]
+    await refresh(hass, entry)
+    assert "keine gemeinsamen Rechnungen" in await ask(hass, "Was ist bei Kvit offen?")
+    assert "keine Frist" in await ask(hass, "Wann ist die nächste Frist in Kvit?")
+    server.status = 503
+    await refresh(hass, entry)
+    assert "keine bestätigten Daten" in await ask(hass, "Was ist bei Kvit offen?")
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert "nicht verbunden" in await ask(hass, "Was ist bei Kvit offen?")
+
+
+async def test_assist_never_guesses_household(hass: HomeAssistant, server: Server) -> None:
+    first = await setup(hass, server)
+    hass.config_entries.async_update_entry(first, title="Ferienhaus")
+    server.summary.update(
+        instanz_id="11111111-2222-4444-8111-111111111112",
+        rechnungen=0,
+        antworten=1,
+        fristen={"2027-03-20": 1},
+    )
+    second = await setup(hass, server)
+    hass.config_entries.async_update_entry(second, title="Zuhause")
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await async_setup_component(hass, "conversation", {})
+    await hass.async_block_till_done()
+    assert "eindeutigen Haushalt" in await ask(hass, "Was ist bei Kvit offen?")
+    assert "3 Rechnungen" in await ask(hass, "Was ist bei Kvit offen im Haushalt Ferienhaus?")
+    assert "eine Antwort" in await ask(hass, "Was ist bei Kvit offen im Haushalt Zuhause?")
+    assert "only overdue" in await ask(hass, "When is the next deadline in Kvit for Zuhause?", "en")
+    result = await intent.async_handle(
+        hass,
+        "test",
+        "KvitStatus",
+        {"topic": {"value": "open"}, "household": {"value": "Ferienhaus"}},
+        language="de",
+    )
+    assert "3 Rechnungen" in result.speech["plain"]["speech"]
+
+
+@pytest.mark.parametrize("wrong_household", [True, False])
+async def test_keyless_reauth(hass: HomeAssistant, server: Server, wrong_household: bool) -> None:
+    entry = await setup(hass, server)
+    original = entity_id(hass, "open_tasks")
+    server.key = "kvit_ha_" + "c" * 43
+    await refresh(hass, entry)
+    flows = hass.config_entries.flow
+    (flow,) = flows.async_progress_by_handler(DOMAIN)
+    pairing = await flows.async_configure(flow["flow_id"], {})
+    assert pairing["step_id"] == "pair"
+    server.pair_status = 410
+    retry = await flows.async_configure(flow["flow_id"], {})
+    assert retry["step_id"] == "reauth_confirm"
+    assert retry["errors"] == {"base": "pair_expired"}
+    server.pair_status = 200
+    await flows.async_configure(flow["flow_id"], {})
+    server.pair_response = {"api_key": server.key}
+    if wrong_household:
+        server.summary.update(instanz_id="11111111-2222-4444-8111-111111111112")
+    result = await flows.async_configure(flow["flow_id"], {})
+    await hass.async_block_till_done()
+    if wrong_household:
+        assert result["reason"] == "wrong_instance"
+        assert entry.data[CONF_API_KEY] == KEY
+    else:
+        assert result["reason"] == "reauth_successful"
+        assert entry.data[CONF_API_KEY] == server.key
+        assert state(hass, "open_tasks") == "5"
+    assert entity_id(hass, "open_tasks") == original
+
+
+async def test_stale_data_expires_before_the_next_poll(hass: HomeAssistant, server: Server) -> None:
+    now = dt_util.utcnow()
+    server.summary.update(abgleich_am=(now - timedelta(minutes=4, seconds=45)).isoformat())
+    entry = await setup(hass, server)
+    assert state(hass, "valid", "binary_sensor") == "on"
+    async_fire_time_changed(hass, now + timedelta(seconds=16))
+    await hass.async_block_till_done()
+    assert state(hass, "valid", "binary_sensor") == "off"
+    assert state(hass, "due", "binary_sensor") == STATE_UNAVAILABLE
+    server.summary["abgleich_am"] = (now - timedelta(minutes=5)).isoformat()
+    await refresh(hass, entry)
+    assert state(hass, "valid", "binary_sensor") == "off"
+    server.summary["abgleich_am"] = now.isoformat()
+    await refresh(hass, entry)
+    assert state(hass, "valid", "binary_sensor") == "on"

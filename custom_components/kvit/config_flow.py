@@ -5,7 +5,7 @@ from typing import Any
 
 import probatio as vol
 
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntry, ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_API_KEY, CONF_URL
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
@@ -38,12 +38,16 @@ class KvitConfigFlow(ConfigFlow, domain=DOMAIN):
         """Set up a new household by confirmation or with an existing key."""
         return await self._form("user", user_input)
 
+    @property
+    def _initial_step(self) -> str:
+        return "reauth_confirm" if self.source == SOURCE_REAUTH else "user"
+
     async def _start_pairing(self, url: str) -> ConfigFlowResult:
         self._async_abort_entries_match({CONF_URL: url})
         try:
             self._pairing = await Pairing.async_start(async_get_clientsession(self.hass), url)
         except PairingError as err:
-            return self._show_form("user", url, {"base": str(err)})
+            return self._show_form(self._initial_step, url, {"base": str(err)})
         return await self.async_step_pair()
 
     async def async_step_pair(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -58,7 +62,7 @@ class KvitConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = str(err)
                 if str(err) not in ("pair_pending", "pair_rate_limit", "cannot_connect"):
                     del self._pairing
-                    return self._show_form("user", pairing.url, errors)
+                    return self._show_form(self._initial_step, pairing.url, errors)
             else:
                 del self._pairing
                 self._approved = (pairing.url, key)
@@ -76,7 +80,8 @@ class KvitConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_verify(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Retry the summary with the approved key. The code can only be redeemed once."""
         url, key = self._approved
-        return await self._connect("verify", url, key)
+        entry = self._get_reauth_entry() if self.source == SOURCE_REAUTH else None
+        return await self._connect("verify", url, key, entry)
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
@@ -110,7 +115,7 @@ class KvitConfigFlow(ConfigFlow, domain=DOMAIN):
         if not url:
             return self._show_form(step, "", {CONF_URL: "invalid_url"})
         key = values.get(CONF_API_KEY, "").strip()
-        if step == "user" and not key:
+        if step != "reconfigure" and not key:
             return await self._start_pairing(url)
         if not KEY_PATTERN.fullmatch(key):
             return self._show_form(step, url, {CONF_API_KEY: "invalid_auth"})
@@ -125,7 +130,7 @@ class KvitConfigFlow(ConfigFlow, domain=DOMAIN):
         except InvalidKeyError:
             if step == "verify":
                 del self._approved
-                step = "user"
+                step = self._initial_step
             error = "invalid_auth"
         except NoDataError:
             error = "waiting"
@@ -151,7 +156,7 @@ class KvitConfigFlow(ConfigFlow, domain=DOMAIN):
         fields: dict[vol.Marker, TextSelector] = {}
         if not reauth:
             fields[vol.Required(CONF_URL)] = ADDRESS
-        key_field = vol.Optional if step == "user" else vol.Required
+        key_field = vol.Required if step == "reconfigure" else vol.Optional
         fields[key_field(CONF_API_KEY)] = KEY
         return self.async_show_form(
             step_id=step,
