@@ -97,5 +97,9 @@ class KvitConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Schema(fields), {CONF_URL: address} if not reauth else {}
             ),
             errors=errors,
-            description_placeholders={"url": address} if reauth else None,
+            description_placeholders={"url": address}
+            if reauth
+            else {"example_url": "https://kvit.example.org"}
+            if step == "user"
+            else None,
         )

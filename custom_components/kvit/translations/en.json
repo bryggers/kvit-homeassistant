@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to Kvit",
-        "description": "In Kvit, open Settings › Home Assistant and create a key. Enter the address Home Assistant can reach, for example https://kvit.example.org.",
+        "description": "In Kvit, open Settings › Home Assistant and create a key. Enter the address Home Assistant can reach, for example {example_url}.",
         "data": {
           "url": "Kvit URL",
           "api_key": "Kvit key"
@@ -28,7 +28,7 @@
     "error": {
       "cannot_connect": "Check the Kvit address and the connection to Paperless.",
       "invalid_auth": "Kvit rejected the key. Create a key in Kvit under Settings › Home Assistant.",
-      "invalid_url": "Enter the base address with http:// or https://, without a path or login details.",
+      "invalid_url": "Enter the base address using HTTP or HTTPS, without a path or login details.",
       "invalid_response": "Check the address and update Kvit to a version with Home Assistant support.",
       "waiting": "Kvit is waiting for Paperless to sync. Try again in a minute."
     },
