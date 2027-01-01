@@ -1,3 +1,9 @@
+## 0.9.2
+
+Kvit meldet Fristen für Rechnungen und Antworten getrennt und zeigt den letzten erfolgreichen Abgleich mit Paperless. Gezählt werden nur gemeinsame, nicht vertrauliche Belege ohne Besitzer.
+
+Beim Verbinden kannst du **Summen je Währung teilen** einschalten. Die Freigabe ist anfangs aus und lässt sich später ändern. Auch bei freigegebenen Summen nennt Assist keine Beträge.
+
 ## 0.9.1
 
 - Wenn Kvit in Docker läuft, kannst du die Integration ohne Kopieren eines Schlüssels einrichten. Gib die Adresse von Kvit ein und lass das Schlüsselfeld leer. Vergleiche die sechsstellige Zahl in beiden Apps und bestätige den Zugriff innerhalb von fünf Minuten. Nur Paperless-Superuser können den Zugriff erlauben. Summen sind anfangs ausgeschaltet.
