@@ -1,3 +1,11 @@
+## 0.9.4
+
+Bei erhöhtem Kontrast im Dunkeln sind die Wischknöpfe in „Neu“ und „Offen“ wieder lesbar.
+
+- Unter **Einstellungen › Konto** kannst du alle Kvit-Sitzungen deines Kontos beenden. Dabei schaltet Kvit auch dessen Mitteilungen aus.
+- Hauptknöpfe haben auch im Dunkeln weiße Schrift, beim Warten werden sie grau.
+- ⌘F und Strg+F springen auch im Blatt „Absender“ zur Suche.
+
 ## 0.9.2
 
 Kvit meldet Fristen für Rechnungen und Antworten getrennt und zeigt den letzten erfolgreichen Abgleich mit Paperless. Gezählt werden nur gemeinsame, nicht vertrauliche Belege ohne Besitzer.
